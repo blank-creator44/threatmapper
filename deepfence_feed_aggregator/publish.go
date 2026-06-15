@@ -51,7 +51,31 @@ type Listing struct {
 	Available map[string][]Entry `json:"available"`
 }
 
-const exploitIntelType = "exploit-intel"
+const (
+	exploitIntelType = "exploit-intel"
+	malwareIntelType = "malware-intel"
+	recentCVEsType   = "recent-cves"
+)
+
+// RecentCVEBundle is the near-real-time newly-published/updated CVE feed.
+type RecentCVEBundle struct {
+	Type      string      `json:"type"`
+	Version   string      `json:"version"`
+	CreatedAt int64       `json:"created_at"`
+	Count     int         `json:"count"`
+	CVEs      []RecentCVE `json:"cves"`
+}
+
+// MalwareIntelBundle is the abuse.ch-derived malware/IOC feed.
+type MalwareIntelBundle struct {
+	Type        string          `json:"type"`
+	Version     string          `json:"version"`
+	CreatedAt   int64           `json:"created_at"`
+	IOCCount    int             `json:"ioc_count"`
+	SampleCount int             `json:"sample_count"`
+	IOCs        []IOC           `json:"iocs"`
+	Samples     []MalwareSample `json:"samples"`
+}
 
 // Enrich merges the sources into a deduplicated, scored record set.
 // Universe = union of CISA KEV ∪ VulnCheck KEV (the "exploited" set); each is
@@ -102,52 +126,46 @@ func Enrich(cisa, vulncheck map[string]bool, epss map[string]epssScore) []CVEInt
 	return out
 }
 
-// PublishToR2 packages the bundle JSON, uploads it + an updated listing.json
-// to R2, and returns the object key + checksum.
-func PublishToR2(ctx context.Context, cfg Config, bundle IntelBundle, builtAt time.Time) (string, string, error) {
-	raw, err := json.Marshal(bundle)
-	if err != nil {
-		return "", "", err
-	}
-	sum := sha256.Sum256(raw)
-	checksum := hex.EncodeToString(sum[:])
-
-	objectKey := fmt.Sprintf("%s/%s_%s.json", exploitIntelType, exploitIntelType, cfg.FeedVersion)
-
-	mc, err := minio.New(cfg.R2Endpoint, &minio.Options{
+func newR2Client(cfg Config) (*minio.Client, error) {
+	return minio.New(cfg.R2Endpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(cfg.R2AccessKey, cfg.R2SecretKey, ""),
 		Secure: true,
 		Region: "auto",
 	})
-	if err != nil {
-		return "", "", err
-	}
+}
 
-	_, err = mc.PutObject(ctx, cfg.R2Bucket, objectKey, bytes.NewReader(raw), int64(len(raw)),
+// uploadFeed uploads one feed's JSON to R2 and returns its listing Entry.
+func uploadFeed(ctx context.Context, mc *minio.Client, cfg Config, feedType string, raw []byte, builtAt time.Time) (Entry, error) {
+	sum := sha256.Sum256(raw)
+	checksum := hex.EncodeToString(sum[:])
+	objectKey := fmt.Sprintf("%s/%s_%s.json", feedType, feedType, cfg.FeedVersion)
+
+	_, err := mc.PutObject(ctx, cfg.R2Bucket, objectKey, bytes.NewReader(raw), int64(len(raw)),
 		minio.PutObjectOptions{ContentType: "application/json"})
 	if err != nil {
-		return "", "", fmt.Errorf("upload bundle: %w", err)
+		return Entry{}, fmt.Errorf("upload %s: %w", feedType, err)
 	}
-
-	// listing.json (console-consumable shape)
 	base := strings.TrimRight(cfg.PublicBaseURL, "/")
-	listing := Listing{Available: map[string][]Entry{
-		cfg.FeedVersion: {{
-			Built:    builtAt,
-			Version:  cfg.FeedVersion,
-			Type:     exploitIntelType,
-			URL:      base + "/" + objectKey,
-			Checksum: checksum,
-		}},
-	}}
+	return Entry{
+		Built:    builtAt,
+		Version:  cfg.FeedVersion,
+		Type:     feedType,
+		URL:      base + "/" + objectKey,
+		Checksum: checksum,
+	}, nil
+}
+
+// writeListing writes a listing.json covering all published feed entries.
+func writeListing(ctx context.Context, mc *minio.Client, cfg Config, entries []Entry) error {
+	listing := Listing{Available: map[string][]Entry{cfg.FeedVersion: entries}}
 	lraw, err := json.MarshalIndent(listing, "", "  ")
 	if err != nil {
-		return "", "", err
+		return err
 	}
 	_, err = mc.PutObject(ctx, cfg.R2Bucket, "listing.json", bytes.NewReader(lraw), int64(len(lraw)),
 		minio.PutObjectOptions{ContentType: "application/json"})
 	if err != nil {
-		return "", "", fmt.Errorf("upload listing: %w", err)
+		return fmt.Errorf("upload listing: %w", err)
 	}
-	return objectKey, checksum, nil
+	return nil
 }

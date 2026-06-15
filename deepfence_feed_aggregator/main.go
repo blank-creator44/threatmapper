@@ -8,6 +8,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"log"
 	"sync"
@@ -76,7 +77,7 @@ func runCycle(ctx context.Context, cfg Config) error {
 
 	records := Enrich(cisa, vc, epss)
 	builtAt := time.Now().UTC()
-	bundle := IntelBundle{
+	exploitBundle := IntelBundle{
 		Type:      exploitIntelType,
 		Version:   cfg.FeedVersion,
 		CreatedAt: builtAt.Unix(),
@@ -84,11 +85,76 @@ func runCycle(ctx context.Context, cfg Config) error {
 		Records:   records,
 	}
 
-	key, checksum, err := PublishToR2(ctx, cfg, bundle, builtAt)
+	mc, err := newR2Client(cfg)
 	if err != nil {
 		return err
 	}
-	log.Printf("published %d records to r2://%s/%s sha256=%s in %s",
-		len(records), cfg.R2Bucket, key, checksum[:12], time.Since(start).Round(time.Second))
+
+	var entries []Entry
+
+	// exploit-intel feed (always)
+	exploitRaw, err := json.Marshal(exploitBundle)
+	if err != nil {
+		return err
+	}
+	e, err := uploadFeed(ctx, mc, cfg, exploitIntelType, exploitRaw, builtAt)
+	if err != nil {
+		return err
+	}
+	entries = append(entries, e)
+	log.Printf("published exploit-intel: %d records", len(records))
+
+	// malware-intel feed (abuse.ch; optional)
+	if cfg.AbuseChKey != "" {
+		iocs, err := FetchThreatFoxIOCs(ctx, cfg.AbuseChKey, 3)
+		if err != nil {
+			log.Printf("threatfox warning (continuing): %v", err)
+		}
+		samples, err := FetchMalwareBazaarRecent(ctx, cfg.AbuseChKey)
+		if err != nil {
+			log.Printf("malwarebazaar warning (continuing): %v", err)
+		}
+		mb := MalwareIntelBundle{
+			Type: malwareIntelType, Version: cfg.FeedVersion, CreatedAt: builtAt.Unix(),
+			IOCCount: len(iocs), SampleCount: len(samples), IOCs: iocs, Samples: samples,
+		}
+		mbRaw, err := json.Marshal(mb)
+		if err != nil {
+			return err
+		}
+		me, err := uploadFeed(ctx, mc, cfg, malwareIntelType, mbRaw, builtAt)
+		if err != nil {
+			return err
+		}
+		entries = append(entries, me)
+		log.Printf("published malware-intel: %d IOCs, %d samples", len(iocs), len(samples))
+	}
+
+	// recent-cves feed (near-real-time CVE Program delta; no key needed)
+	recent, err := FetchRecentCVEs(ctx, 50)
+	if err != nil {
+		log.Printf("recent-cves warning (continuing): %v", err)
+	} else {
+		rb := RecentCVEBundle{
+			Type: recentCVEsType, Version: cfg.FeedVersion, CreatedAt: builtAt.Unix(),
+			Count: len(recent), CVEs: recent,
+		}
+		rbRaw, err := json.Marshal(rb)
+		if err != nil {
+			return err
+		}
+		re, err := uploadFeed(ctx, mc, cfg, recentCVEsType, rbRaw, builtAt)
+		if err != nil {
+			return err
+		}
+		entries = append(entries, re)
+		log.Printf("published recent-cves: %d CVEs", len(recent))
+	}
+
+	if err := writeListing(ctx, mc, cfg, entries); err != nil {
+		return err
+	}
+	log.Printf("cycle done: %d feeds published to r2://%s in %s",
+		len(entries), cfg.R2Bucket, time.Since(start).Round(time.Second))
 	return nil
 }

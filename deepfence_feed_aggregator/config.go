@@ -9,6 +9,7 @@ import (
 // works both natively and inside the deepfence-feed-aggregator container.
 type Config struct {
 	VulnCheckToken string // VULNCHECK_API_TOKEN (optional; VulnCheck KEV skipped if empty)
+	AbuseChKey     string // ABUSECH_AUTH_KEY (optional; abuse.ch malware-intel feed skipped if empty)
 
 	R2Endpoint  string // R2_ENDPOINT host, e.g. <acct>.r2.cloudflarestorage.com (no scheme)
 	R2AccessKey string // R2_ACCESS_KEY
@@ -27,6 +28,7 @@ type Config struct {
 func loadConfig() (Config, error) {
 	c := Config{
 		VulnCheckToken: os.Getenv("VULNCHECK_API_TOKEN"),
+		AbuseChKey:     os.Getenv("ABUSECH_AUTH_KEY"),
 		R2Endpoint:     os.Getenv("R2_ENDPOINT"),
 		R2AccessKey:    os.Getenv("R2_ACCESS_KEY"),
 		R2SecretKey:    os.Getenv("R2_SECRET_KEY"),

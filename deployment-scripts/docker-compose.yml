@@ -419,6 +419,7 @@ services:
       R2_SECRET_KEY: "${R2_SECRET_KEY:-}"
       R2_BUCKET: "${R2_BUCKET:-threat-intel}"
       VULNCHECK_API_TOKEN: "${VULNCHECK_API_TOKEN:-}"
+      ABUSECH_AUTH_KEY: "${ABUSECH_AUTH_KEY:-}"
       FEED_VERSION: "${FEED_VERSION:-latest}"
       FEED_PUBLIC_BASE_URL: "${FEED_PUBLIC_BASE_URL:-}"
     command: ["--interval", "6h"]
