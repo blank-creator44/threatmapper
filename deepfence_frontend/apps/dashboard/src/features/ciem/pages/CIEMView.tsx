@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import storage from '@/utils/storage';
+import { authedJSONPost } from '@/utils/feedFetch';
 
 // CIEM (Cloud Infrastructure Entitlement Management) view — lists IAM identities
 // ranked by toxicity/privilege. Self-contained (plain fetch + tailwind) for
@@ -26,20 +26,8 @@ type CIEMResponse = {
   identities: Identity[];
 };
 
-async function fetchCIEM(): Promise<CIEMResponse> {
-  const auth = storage.getAuth();
-  const res = await fetch('/deepfence/lookup/cloud-iam-identities', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${auth?.accessToken ?? ''}`,
-    },
-    body: '{}',
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed: ${res.status}`);
-  }
-  return res.json();
+function fetchCIEM(): Promise<CIEMResponse> {
+  return authedJSONPost<CIEMResponse>('/deepfence/lookup/cloud-iam-identities');
 }
 
 function riskColor(score: number): string {

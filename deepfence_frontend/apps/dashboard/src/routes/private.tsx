@@ -16,6 +16,7 @@ import { registryConnectorActionApi } from '@/features/common/data-component/Reg
 import { searchCloudFiltersApiLoader } from '@/features/common/data-component/searchCloudFiltersApiLoader';
 import { RootLayout } from '@/features/common/RootLayout';
 import { module as ciem } from '@/features/ciem/pages/CIEMView';
+import { module as threatIntel } from '@/features/threat-intel/pages/ThreatIntelView';
 import { module as dashboard } from '@/features/dashboard/pages/Dashboard';
 import { module as integrationsLayout } from '@/features/integrations/layouts/IntegrationsLayout';
 import { module as aiIntegrationAdd } from '@/features/integrations/pages/AIIntegrationAdd';
@@ -197,6 +198,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'ciem',
         ...ciem,
         meta: { title: 'Identities (CIEM)' },
+      },
+      {
+        path: 'threat-intel',
+        ...threatIntel,
+        meta: { title: 'Threat Intel' },
       },
       {
         path: 'inventory',

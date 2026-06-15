@@ -253,6 +253,7 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/registryaccount", dfHandler.GetRegistryAccount)
 				r.Post("/cloud-resources", dfHandler.GetCloudResources)
 				r.Post("/cloud-iam-identities", dfHandler.GetCloudIAMIdentities)
+				r.Post("/threat-intel-feeds", dfHandler.GetThreatIntelFeeds)
 				r.Post("/vulnerabilities", dfHandler.GetVulnerabilities)
 				r.Post("/secrets", dfHandler.GetSecrets)
 				r.Post("/malwares", dfHandler.GetMalwares)

@@ -79,6 +79,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/ciem',
   },
   {
+    title: 'Threat Intel',
+    Icon: ThreatGraphIcon,
+    to: '/threat-intel',
+  },
+  {
     title: 'Registries',
     Icon: RegistryIcon,
     to: '/registries',
