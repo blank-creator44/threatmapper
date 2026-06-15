@@ -13,8 +13,19 @@ import (
 )
 
 func New(ctx context.Context, req model.AddGenerativeAiOpenAIIntegration) (*OpenAI, error) {
-	openAPI := OpenAI{APIKey: req.APIKey, ModelID: req.ModelID}
+	openAPI := OpenAI{APIKey: req.APIKey, ModelID: req.ModelID, APIBaseURL: req.APIBaseURL}
 	return &openAPI, nil
+}
+
+// newClient builds a go-openai client, honoring APIBaseURL for OpenAI-compatible
+// providers (e.g. Groq) when set, otherwise using the default OpenAI endpoint.
+func (o *OpenAI) newClient() *goopenai.Client {
+	if o.APIBaseURL == "" {
+		return goopenai.NewClient(o.APIKey)
+	}
+	cfg := goopenai.DefaultConfig(o.APIKey)
+	cfg.BaseURL = o.APIBaseURL
+	return goopenai.NewClientWithConfig(cfg)
 }
 
 func NewFromDBEntry(ctx context.Context, config json.RawMessage) (*OpenAI, error) {
@@ -31,7 +42,7 @@ func (o *OpenAI) ValidateConfig(validate *validator.Validate) error {
 }
 
 func (o *OpenAI) VerifyAuth(ctx context.Context) error {
-	client := goopenai.NewClient(o.APIKey)
+	client := o.newClient()
 	_, err := client.ListModels(ctx)
 	return err
 }
@@ -49,7 +60,7 @@ func (o *OpenAI) DecryptSecret(aes encryption.AES) error {
 }
 
 func (o *OpenAI) Message(ctx context.Context, message string, dataChan chan string) error {
-	client := goopenai.NewClient(o.APIKey)
+	client := o.newClient()
 	req := goopenai.ChatCompletionRequest{
 		Model:       o.ModelID,
 		Messages:    []goopenai.ChatCompletionMessage{{Role: goopenai.ChatMessageRoleUser, Content: message}},

@@ -42,6 +42,10 @@ x-service-variables:
   DEEPFENCE_TASKS_CONCURRENCY: 50
   DEEPFENCE_TASKS_MAX_RETRIES: 3
   DEEPFENCE_MAX_SCAN_WORKLOAD: 5
+  # Self-hosted exploit-intel feed (additive; see docs/adr/0001). Empty = disabled.
+  DEEPFENCE_EXPLOIT_INTEL_LISTING_URL: "${DEEPFENCE_EXPLOIT_INTEL_LISTING_URL:-}"
+  # P3: self-hosted vuln/secret/malware/posture feed base. Empty = upstream Deepfence CDN.
+  DEEPFENCE_THREAT_INTEL_BASE_URL: "${DEEPFENCE_THREAT_INTEL_BASE_URL:-}"
 
 x-telemetry-variables: &telemetry-variables
   DEEPFENCE_TELEMETRY_ENABLED: "false"
@@ -401,6 +405,30 @@ services:
   #     options:
   #       max-size: "100m"
   #   restart: unless-stopped
+
+  # Self-hosted threat-intel feed aggregator (additive; see docs/adr/0001).
+  # Publishes an enriched exploit-intel feed (CISA KEV + VulnCheck KEV + EPSS)
+  # to an S3-compatible store (Cloudflare R2). Requires secrets in .env.
+  deepfence-feed-aggregator:
+    image: ${IMAGE_REPOSITORY:-quay.io/deepfenceio}/deepfence_feed_aggregator_ce:${DF_IMG_TAG:-2.5.8}
+    hostname: deepfence-feed-aggregator
+    container_name: deepfence-feed-aggregator
+    environment:
+      R2_ENDPOINT: "${R2_ENDPOINT:-}"
+      R2_ACCESS_KEY: "${R2_ACCESS_KEY:-}"
+      R2_SECRET_KEY: "${R2_SECRET_KEY:-}"
+      R2_BUCKET: "${R2_BUCKET:-threat-intel}"
+      VULNCHECK_API_TOKEN: "${VULNCHECK_API_TOKEN:-}"
+      FEED_VERSION: "${FEED_VERSION:-latest}"
+      FEED_PUBLIC_BASE_URL: "${FEED_PUBLIC_BASE_URL:-}"
+    command: ["--interval", "6h"]
+    networks:
+      - deepfence_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+    restart: unless-stopped
 
 volumes:
   deepfence_data:

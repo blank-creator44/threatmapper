@@ -26,16 +26,23 @@ export interface ModelAddGenerativeAiOpenAIIntegration {
      */
     api_key: string;
     /**
-     * 
+     * Chat model id. Free-form to support OpenAI-compatible providers (e.g. Groq).
      * @type {string}
      * @memberof ModelAddGenerativeAiOpenAIIntegration
      */
-    model_id: ModelAddGenerativeAiOpenAIIntegrationModelIdEnum;
+    model_id: string;
+    /**
+     * Optional OpenAI-compatible endpoint override (e.g. https://api.groq.com/openai/v1).
+     * @type {string}
+     * @memberof ModelAddGenerativeAiOpenAIIntegration
+     */
+    api_base_url?: string;
 }
 
 
 /**
  * @export
+ * Suggested model ids (no longer an enforced enum).
  */
 export const ModelAddGenerativeAiOpenAIIntegrationModelIdEnum = {
     Gpt4: 'gpt-4'
@@ -63,9 +70,10 @@ export function ModelAddGenerativeAiOpenAIIntegrationFromJSONTyped(json: any, ig
         return json;
     }
     return {
-        
+
         'api_key': json['api_key'],
         'model_id': json['model_id'],
+        'api_base_url': !exists(json, 'api_base_url') ? undefined : json['api_base_url'],
     };
 }
 
@@ -77,9 +85,10 @@ export function ModelAddGenerativeAiOpenAIIntegrationToJSON(value?: ModelAddGene
         return null;
     }
     return {
-        
+
         'api_key': value.api_key,
         'model_id': value.model_id,
+        'api_base_url': value.api_base_url,
     };
 }
 

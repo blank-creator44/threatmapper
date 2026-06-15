@@ -18,7 +18,6 @@ import {
   ApiDocsBadRequestResponse,
   ModelAddGenerativeAiBedrockIntegrationAwsRegionEnum,
   ModelAddGenerativeAiBedrockIntegrationModelIdEnum,
-  ModelAddGenerativeAiOpenAIIntegrationModelIdEnum,
 } from '@/api/generated';
 import { DFLink } from '@/components/DFLink';
 import { SlidingModalHeaderWrapper } from '@/features/common/SlidingModalHeaderWrapper';
@@ -49,6 +48,7 @@ const action = async ({ request }: ActionFunctionArgs): Promise<ActionData> => {
   if (integrationType === 'openai') {
     const modelId = formData.get('model_id')?.toString() ?? '';
     const apiKey = formData.get('api_key')?.toString() ?? '';
+    const apiBaseUrl = formData.get('api_base_url')?.toString().trim() ?? '';
 
     const addOpenAIIntegration = apiWrapper({
       fn: getGenerativeAIIntegraitonClient().addGenerativeAiIntegrationOpenAI,
@@ -56,8 +56,9 @@ const action = async ({ request }: ActionFunctionArgs): Promise<ActionData> => {
 
     const response = await addOpenAIIntegration({
       modelAddGenerativeAiOpenAIIntegration: {
-        model_id: modelId as ModelAddGenerativeAiOpenAIIntegrationModelIdEnum,
+        model_id: modelId,
         api_key: apiKey,
+        ...(apiBaseUrl.length ? { api_base_url: apiBaseUrl } : {}),
       },
     });
 
@@ -274,49 +275,78 @@ const AIIntegrationAdd = () => {
   );
 };
 
+// OpenAI-compatible provider presets. All submit through the `openai` backend
+// integration, differing only by api_base_url + a sensible default model.
+const OPENAI_COMPATIBLE_PRESETS = {
+  openai: { label: 'OpenAI', baseURL: '', model: 'gpt-4' },
+  groq: {
+    label: 'Groq',
+    baseURL: 'https://api.groq.com/openai/v1',
+    model: 'llama-3.3-70b-versatile',
+  },
+  openrouter: {
+    label: 'OpenRouter',
+    baseURL: 'https://openrouter.ai/api/v1',
+    model: 'openai/gpt-oss-20b:free',
+  },
+  custom: { label: 'Custom (OpenAI-compatible)', baseURL: '', model: '' },
+} as const;
+
+type OpenAIPresetKey = keyof typeof OPENAI_COMPATIBLE_PRESETS;
+
 const OpenAIFormFields = ({ fetcherData }: { fetcherData?: ActionData }) => {
-  const [model, setModel] =
-    useState<ModelAddGenerativeAiOpenAIIntegrationModelIdEnum | null>(null);
+  const [preset, setPreset] = useState<OpenAIPresetKey>('openai');
+  const [baseURL, setBaseURL] = useState<string>(
+    OPENAI_COMPATIBLE_PRESETS.openai.baseURL,
+  );
+  const [model, setModel] = useState<string>(OPENAI_COMPATIBLE_PRESETS.openai.model);
 
   return (
     <>
       <Listbox
         variant="underline"
+        label="Provider"
+        name="provider_preset"
+        value={preset}
+        onChange={(value: OpenAIPresetKey) => {
+          setPreset(value);
+          setBaseURL(OPENAI_COMPATIBLE_PRESETS[value].baseURL);
+          setModel(OPENAI_COMPATIBLE_PRESETS[value].model);
+        }}
+        getDisplayValue={(value) =>
+          value ? OPENAI_COMPATIBLE_PRESETS[value as OpenAIPresetKey].label : 'Select...'
+        }
+      >
+        {(Object.keys(OPENAI_COMPATIBLE_PRESETS) as OpenAIPresetKey[]).map((key) => (
+          <ListboxOption key={key} value={key}>
+            {OPENAI_COMPATIBLE_PRESETS[key].label}
+          </ListboxOption>
+        ))}
+      </Listbox>
+      <TextInput
         label="Model"
-        placeholder="Please select model"
         name="model_id"
         value={model}
-        onChange={(value) => {
-          setModel(value);
-        }}
-        getDisplayValue={(value) => {
-          if (value?.length) {
-            return value;
-          }
-          return 'Select...';
-        }}
-        helperText={fetcherData?.fieldErrors?.['model_id']}
+        onChange={(e) => setModel(e.target.value)}
+        placeholder="e.g. gpt-4 or openai/gpt-oss-20b:free"
+        helperText={
+          fetcherData?.fieldErrors?.['model_id'] ??
+          'Model id for the selected provider (editable).'
+        }
         color={fetcherData?.fieldErrors?.['model_id']?.length ? 'error' : 'default'}
-      >
-        {Object.keys(ModelAddGenerativeAiOpenAIIntegrationModelIdEnum).map((modelKey) => {
-          return (
-            <ListboxOption
-              key={modelKey}
-              value={
-                ModelAddGenerativeAiOpenAIIntegrationModelIdEnum[
-                  modelKey as keyof typeof ModelAddGenerativeAiOpenAIIntegrationModelIdEnum
-                ]
-              }
-            >
-              {
-                ModelAddGenerativeAiOpenAIIntegrationModelIdEnum[
-                  modelKey as keyof typeof ModelAddGenerativeAiOpenAIIntegrationModelIdEnum
-                ]
-              }
-            </ListboxOption>
-          );
-        })}
-      </Listbox>
+      />
+      <TextInput
+        label="API Base URL"
+        name="api_base_url"
+        value={baseURL}
+        onChange={(e) => setBaseURL(e.target.value)}
+        placeholder="Leave empty for OpenAI"
+        helperText={
+          fetcherData?.fieldErrors?.['api_base_url'] ??
+          'OpenAI-compatible endpoint. Empty = OpenAI. Auto-filled by the provider preset.'
+        }
+        color={fetcherData?.fieldErrors?.['api_base_url']?.length ? 'error' : 'default'}
+      />
       <TextInput
         label="API Key"
         type="password"

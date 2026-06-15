@@ -15,6 +15,7 @@ import { action as markDfMessageReadAction } from '@/features/common/data-compon
 import { registryConnectorActionApi } from '@/features/common/data-component/RegistryConnectorForm';
 import { searchCloudFiltersApiLoader } from '@/features/common/data-component/searchCloudFiltersApiLoader';
 import { RootLayout } from '@/features/common/RootLayout';
+import { module as ciem } from '@/features/ciem/pages/CIEMView';
 import { module as dashboard } from '@/features/dashboard/pages/Dashboard';
 import { module as integrationsLayout } from '@/features/integrations/layouts/IntegrationsLayout';
 import { module as aiIntegrationAdd } from '@/features/integrations/pages/AIIntegrationAdd';
@@ -191,6 +192,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'dashboard',
         ...dashboard,
         meta: { title: 'Dashboard' },
+      },
+      {
+        path: 'ciem',
+        ...ciem,
+        meta: { title: 'Identities (CIEM)' },
       },
       {
         path: 'inventory',

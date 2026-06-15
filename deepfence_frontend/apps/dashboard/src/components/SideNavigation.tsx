@@ -74,6 +74,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/posture',
   },
   {
+    title: 'Identities',
+    Icon: PostureIcon,
+    to: '/ciem',
+  },
+  {
     title: 'Registries',
     Icon: RegistryIcon,
     to: '/registries',

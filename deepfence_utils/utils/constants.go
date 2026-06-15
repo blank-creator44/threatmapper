@@ -65,6 +65,10 @@ const (
 	DeleteCloudAccounts               = "delete_cloud_accounts"
 
 	ThreatIntelUpdateTask = "threat_intel_update"
+
+	// ThreatIntelCorrelateTask consumes the self-hosted exploit-intel feed and
+	// re-scores existing Vulnerability findings (see docs/adr/0001).
+	ThreatIntelCorrelateTask = "threat_intel_correlate"
 )
 
 const (
@@ -235,6 +239,7 @@ var Tasks = []string{
 	UpdatePodScanStatusTask,
 
 	ThreatIntelUpdateTask,
+	ThreatIntelCorrelateTask,
 }
 
 type ReportType string

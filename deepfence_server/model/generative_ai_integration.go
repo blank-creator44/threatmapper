@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"strings"
 
 	"github.com/deepfence/ThreatMapper/deepfence_server/pkg/constants"
 	postgresqlDb "github.com/deepfence/ThreatMapper/deepfence_utils/postgresql/postgresql-db"
@@ -152,8 +153,9 @@ type AddGenerativeAiIntegrationRequest interface {
 }
 
 type AddGenerativeAiOpenAIIntegration struct {
-	APIKey  string `json:"api_key" validate:"required" required:"true"`
-	ModelID string `json:"model_id" validate:"required,oneof=gpt-4" required:"true" enum:"gpt-4"`
+	APIKey     string `json:"api_key" validate:"required" required:"true"`
+	ModelID    string `json:"model_id" validate:"required" required:"true"`
+	APIBaseURL string `json:"api_base_url,omitempty"`
 }
 
 func (a AddGenerativeAiOpenAIIntegration) GetIntegrationType() string {
@@ -165,7 +167,16 @@ func (a AddGenerativeAiOpenAIIntegration) GetFields() interface{} {
 }
 
 func (a AddGenerativeAiOpenAIIntegration) GetLabel() string {
-	return AiIntegrationTypeLabel[constants.OpenAI] + " (" + a.ModelID + ")"
+	provider := AiIntegrationTypeLabel[constants.OpenAI]
+	switch {
+	case strings.Contains(a.APIBaseURL, "groq"):
+		provider = "Groq"
+	case strings.Contains(a.APIBaseURL, "openrouter"):
+		provider = "OpenRouter"
+	case a.APIBaseURL != "":
+		provider = "OpenAI-compatible"
+	}
+	return provider + " (" + a.ModelID + ")"
 }
 
 func (a AddGenerativeAiOpenAIIntegration) IntegrationExists(ctx context.Context, pgClient *postgresqlDb.Queries) (bool, error) {

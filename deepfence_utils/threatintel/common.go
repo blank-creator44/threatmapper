@@ -41,12 +41,27 @@ const (
 	VulnerabilityRuleJSONFileName = "vulnerability.json"
 )
 
+// threatIntelBaseURL resolves the feed base URL. If DEEPFENCE_THREAT_INTEL_BASE_URL
+// is set (self-hosted feed; see docs/adr/0001), it overrides the default Deepfence
+// CDN. Empty (default) preserves upstream behavior, so this hook is safe to ship
+// before our own vuln/secret/malware feeds exist.
+func threatIntelBaseURL() string {
+	if v := os.Getenv("DEEPFENCE_THREAT_INTEL_BASE_URL"); v != "" {
+		for len(v) > 0 && v[len(v)-1] == '/' {
+			v = v[:len(v)-1]
+		}
+		return v
+	}
+	return ThreatIntelBaseURL
+}
+
 // GetThreatIntelURL returns the direct download URL for a given database type and version
 func GetThreatIntelURL(dbType, version string) string {
+	base := threatIntelBaseURL()
 	if dbType == DBTypeVulnerability {
-		return fmt.Sprintf("%s/%s/v6/%s_%s.tar.gz", ThreatIntelBaseURL, dbType, dbType, version)
+		return fmt.Sprintf("%s/%s/v6/%s_%s.tar.gz", base, dbType, dbType, version)
 	}
-	return fmt.Sprintf("%s/%s/%s_%s.tar.gz", ThreatIntelBaseURL, dbType, dbType, version)
+	return fmt.Sprintf("%s/%s/%s_%s.tar.gz", base, dbType, dbType, version)
 }
 
 type DBUploadRequest struct {

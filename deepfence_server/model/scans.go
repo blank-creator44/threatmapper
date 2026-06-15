@@ -382,6 +382,14 @@ type Vulnerability struct {
 	Namespace              string        `json:"namespace" required:"true"`
 	CISAKEV                bool          `json:"cisa_kev" required:"true"`
 	EPSSScore              float64       `json:"epss_score" required:"true"`
+	// Self-hosted exploit-intel enrichment (set by the threat_intel_correlate cron).
+	EPSSPercentile  float64 `json:"epss_percentile" required:"true"`
+	ExploitedInWild bool    `json:"exploited_in_wild" required:"true"`
+	VulnCheckKEV    bool    `json:"vulncheck_kev" required:"true"`
+	KnownRansomware bool    `json:"known_ransomware" required:"true"`
+	// Unified 0-100 risk score (df_risk_score) fusing severity, EPSS, KEV,
+	// ransomware, internet-exposure (+ CIEM later). Set by threat_intel_correlate.
+	DFRiskScore float64 `json:"df_risk_score" required:"true"`
 }
 
 func (Vulnerability) NodeType() string {

@@ -67,3 +67,10 @@ deepfence_agent/fargate/*
 deepfence_agent/plugins/deepfence_shipper/vendor
 deepfence_agent/plugins/deepfence_shipper/deepfence_shipper
 deepfence_agent/tools/apache/scope/docker/discovery
+
+# local build artifacts / secrets (self-hosted feed work)
+deepfence_worker/df_worker
+deployment-scripts/.env
+deepfence_feed_aggregator/df_worker*
+
+deepfence_ciem_collector/ciem-collector*
