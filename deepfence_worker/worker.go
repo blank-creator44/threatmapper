@@ -234,6 +234,8 @@ func NewWorker(ns directory.NamespaceID, cfg wtils.Config) (Worker, context.Canc
 
 	worker.AddRetryableHandler(utils.ThreatIntelCorrelateTask, cronjobs.CorrelateThreatIntel)
 
+	worker.AddRetryableHandler(utils.MalwareIOCCorrelateTask, cronjobs.CorrelateMalwareIOCs)
+
 	worker.AddRetryableHandler(utils.DeleteCloudAccounts, scans.DeleteCloudAccounts)
 
 	return worker, cancel, nil

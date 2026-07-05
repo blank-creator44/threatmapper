@@ -69,6 +69,10 @@ const (
 	// ThreatIntelCorrelateTask consumes the self-hosted exploit-intel feed and
 	// re-scores existing Vulnerability findings (see docs/adr/0001).
 	ThreatIntelCorrelateTask = "threat_intel_correlate"
+
+	// MalwareIOCCorrelateTask consumes the self-hosted malware-intel feed and
+	// matches network IOCs against observed assets (see docs/adr/0003).
+	MalwareIOCCorrelateTask = "malware_ioc_correlate"
 )
 
 const (
@@ -240,6 +244,7 @@ var Tasks = []string{
 
 	ThreatIntelUpdateTask,
 	ThreatIntelCorrelateTask,
+	MalwareIOCCorrelateTask,
 }
 
 type ReportType string
