@@ -422,7 +422,7 @@ services:
       ABUSECH_AUTH_KEY: "${ABUSECH_AUTH_KEY:-}"
       FEED_VERSION: "${FEED_VERSION:-latest}"
       FEED_PUBLIC_BASE_URL: "${FEED_PUBLIC_BASE_URL:-}"
-    command: ["--interval", "6h"]
+    command: ["--interval", "5h"]
     networks:
       - deepfence_net
     logging:
