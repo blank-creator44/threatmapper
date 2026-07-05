@@ -15,7 +15,7 @@ export const RegisterUser = () => {
   return (
     <fetcher.Form method="post">
       <h1 className="text-text-text-and-icon text-h2 text-center">
-        Register for Deepfence
+        Register for Kyro9
       </h1>
       <TextInput
         className="mt-6"

@@ -3,7 +3,7 @@ import useLocation from 'react-use/lib/useLocation';
 
 import { router } from '@/routes';
 
-const defaultTitle = 'Deepfence';
+const defaultTitle = 'Kyro9';
 
 export function useDocumentTitle() {
   const { pathname } = useLocation();

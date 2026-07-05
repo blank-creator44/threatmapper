@@ -35,10 +35,10 @@ export function AppHeader() {
             }}
           >
             <div className="h-9 w-9 text-text-icon dark:text-brand-blue">
-              <DeepfenceLogo mode={mode} />
+              <BrandLogo mode={mode} />
             </div>
-            <div className="dark:text-text-text-and-icon text-text-text-inverse text-[18px] leading-9">
-              deepfence
+            <div className="dark:text-text-text-and-icon text-text-text-inverse text-[18px] leading-9 font-semibold tracking-tight">
+              Kyro9
             </div>
           </DFLink>
         </div>
@@ -118,26 +118,26 @@ export function AppHeader() {
   );
 }
 
-const DeepfenceLogo = ({ mode }: { mode: Mode }) => {
+// BrandLogo — Kyro9 shield + K glyph (white-label brand mark).
+const BrandLogo = ({ mode }: { mode: Mode }) => {
+  const color = mode === 'light' ? '#006FE6' : '#2742e7';
   return (
     <svg
       width="100%"
       height="100%"
-      viewBox="0 0 36 36"
+      viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M21.1188 23.2243L16.099 17.2116L13.9307 14.59L12.9505 13.4216L10.7822 10.8H6.23763H4.54456H0L3 14.59H7.54456H9.23763L10.2178 15.7298L11.5842 17.2116L18.8614 25.9314L18 26.9572L9.86139 17.2116L8.49505 15.7298H3.9802L5.34654 17.2116L15.7426 29.6929L18 32.4L20.2574 29.6929L21.1188 28.667L23.3762 25.9314L21.1188 23.2243Z"
-        fill={mode === 'light' ? '#006FE6' : '#2742e7'}
+        d="M16 2.5l11.5 4v7.6c0 7.2-4.8 12.8-11.5 15.9C9.3 26.9 4.5 21.3 4.5 14.1V6.5z"
+        fill="none"
+        stroke={color}
+        strokeWidth="1.8"
       />
       <path
-        d="M27.297 21.2581L30.6535 17.2117L31.8416 15.7869H22.6931L27.297 21.2581Z"
-        fill={mode === 'light' ? '#006FE6' : '#2742e7'}
-      />
-      <path
-        d="M20.1683 14.6185H21.7129H32.8218L32.8515 14.59L33.802 13.4216L36 10.8H31.4554H16.9901H12.4752L14.6733 13.4216L15.6237 14.59L17.8218 17.2116L21.9802 22.1984L24.2376 24.9055L26.495 22.1984L26.5247 22.1699L21.1485 15.7868L20.1683 14.6185Z"
-        fill={mode === 'light' ? '#006FE6' : '#2742e7'}
+        d="M11 11h2.4v3.3L16.6 11h2.9l-3.6 4 3.8 5h-3l-2.4-3.4-.9 1v2.4H11z"
+        fill={color}
       />
     </svg>
   );
