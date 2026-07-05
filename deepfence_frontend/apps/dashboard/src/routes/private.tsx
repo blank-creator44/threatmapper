@@ -16,14 +16,23 @@ import { registryConnectorActionApi } from '@/features/common/data-component/Reg
 import { searchCloudFiltersApiLoader } from '@/features/common/data-component/searchCloudFiltersApiLoader';
 import { RootLayout } from '@/features/common/RootLayout';
 import { module as ciem } from '@/features/ciem/pages/CIEMView';
+import { module as effectiveAccess } from '@/features/ciem/pages/EffectiveAccess';
+import { module as complianceExplorer } from '@/features/compliance/pages/ComplianceExplorer';
 import { module as complianceReport } from '@/features/compliance/pages/ComplianceReport';
 import { module as aiPosture } from '@/features/ai-spm/pages/AIPosture';
+import { module as aspm } from '@/features/code/pages/ASPM';
+import { module as ciGate } from '@/features/code/pages/CIGate';
+import { module as codeToCloud } from '@/features/code/pages/CodeToCloud';
 import { module as codeSecurity } from '@/features/code/pages/CodeSecurity';
 import { module as repositoryScan } from '@/features/code/pages/RepositoryScan';
 import { module as driftDetection } from '@/features/drift/pages/DriftDetection';
 import { module as dspm } from '@/features/dspm/pages/DSPM';
 import { module as exposureManagement } from '@/features/exposure/pages/ExposureManagement';
+import { module as aiAnalyst } from '@/features/investigation/pages/AIAnalyst';
 import { module as investigation } from '@/features/investigation/pages/Investigation';
+import { module as businessRisk } from '@/features/exposure/pages/BusinessRisk';
+import { module as attackCoverage } from '@/features/toxic/pages/AttackCoverage';
+import { module as attackPaths } from '@/features/toxic/pages/AttackPaths';
 import { module as issues } from '@/features/toxic/pages/Issues';
 import { module as reports } from '@/features/reports/pages/Reports';
 import { module as runtimeProtection } from '@/features/runtime/pages/RuntimeProtection';
@@ -31,10 +40,13 @@ import { module as threatHunt } from '@/features/hunt/pages/ThreatHunt';
 import { module as iacScan } from '@/features/iac/pages/IaCScan';
 import { module as policyManagement } from '@/features/policy/pages/PolicyManagement';
 import { module as softwareComposition } from '@/features/sca/pages/SoftwareComposition';
+import { module as supplyChain } from '@/features/sca/pages/SupplyChain';
 import { module as toxicCombinations } from '@/features/toxic/pages/ToxicCombinations';
+import { module as autoFix } from '@/features/remediation/pages/AutoFix';
 import { module as remediationBoard } from '@/features/remediation/pages/RemediationBoard';
 import { module as securityOverview } from '@/features/security-overview/pages/SecurityOverview';
 import { module as iocMatches } from '@/features/threat-intel/pages/IOCMatchesView';
+import { module as threatIntelExplorer } from '@/features/threat-intel/pages/ThreatIntelExplorer';
 import { module as threatIntel } from '@/features/threat-intel/pages/ThreatIntelView';
 import { module as dashboard } from '@/features/dashboard/pages/Dashboard';
 import { module as integrationsLayout } from '@/features/integrations/layouts/IntegrationsLayout';
@@ -224,9 +236,44 @@ export const privateRoutes: CustomRouteObject[] = [
         meta: { title: 'Issues' },
       },
       {
+        path: 'ai-analyst',
+        ...aiAnalyst,
+        meta: { title: 'AI Security Analyst' },
+      },
+      {
+        path: 'business-risk',
+        ...businessRisk,
+        meta: { title: 'Business Risk' },
+      },
+      {
+        path: 'auto-fix',
+        ...autoFix,
+        meta: { title: 'AI Auto-Fix' },
+      },
+      {
+        path: 'attack-paths',
+        ...attackPaths,
+        meta: { title: 'Attack Paths' },
+      },
+      {
+        path: 'code-to-cloud',
+        ...codeToCloud,
+        meta: { title: 'Code-to-Cloud' },
+      },
+      {
+        path: 'ci-gate',
+        ...ciGate,
+        meta: { title: 'CI/CD Security Gate' },
+      },
+      {
         path: 'compliance',
         ...complianceReport,
         meta: { title: 'Compliance' },
+      },
+      {
+        path: 'compliance-explorer',
+        ...complianceExplorer,
+        meta: { title: 'Compliance Explorer' },
       },
       {
         path: 'ciem',
@@ -234,9 +281,19 @@ export const privateRoutes: CustomRouteObject[] = [
         meta: { title: 'Identities (CIEM)' },
       },
       {
+        path: 'effective-access',
+        ...effectiveAccess,
+        meta: { title: 'Effective Access' },
+      },
+      {
         path: 'threat-intel',
         ...threatIntel,
         meta: { title: 'Threat Intel' },
+      },
+      {
+        path: 'threat-intel-explorer',
+        ...threatIntelExplorer,
+        meta: { title: 'Threat Intel Explorer' },
       },
       {
         path: 'exposure',
@@ -259,6 +316,11 @@ export const privateRoutes: CustomRouteObject[] = [
         meta: { title: 'Runtime Protection (CDR)' },
       },
       {
+        path: 'attack-coverage',
+        ...attackCoverage,
+        meta: { title: 'ATT&CK Coverage' },
+      },
+      {
         path: 'investigation',
         ...investigation,
         meta: { title: 'Incident Investigation' },
@@ -277,6 +339,16 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'sca',
         ...softwareComposition,
         meta: { title: 'Software Composition (SCA)' },
+      },
+      {
+        path: 'supply-chain',
+        ...supplyChain,
+        meta: { title: 'Supply Chain Security' },
+      },
+      {
+        path: 'aspm',
+        ...aspm,
+        meta: { title: 'Application Posture (ASPM)' },
       },
       {
         path: 'iac',

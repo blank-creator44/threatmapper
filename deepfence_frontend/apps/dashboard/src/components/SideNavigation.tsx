@@ -54,11 +54,32 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/issues',
   },
   {
+    title: 'AI Analyst',
+    Icon: ThreatGraphIcon,
+    to: '/ai-analyst',
+  },
+  {
+    title: 'Business Risk',
+    Icon: PostureIcon,
+    to: '/business-risk',
+  },
+  {
+    title: 'AI Auto-Fix',
+    Icon: SecretsIcon,
+    to: '/auto-fix',
+  },
+  {
+    title: 'Attack Paths',
+    Icon: ThreatGraphIcon,
+    to: '/attack-paths',
+  },
+  {
     title: 'Cloud Posture',
     Icon: PostureIcon,
     subItems: [
       { title: 'Posture', to: '/posture' },
       { title: 'Compliance', to: '/compliance' },
+      { title: 'Compliance Explorer', to: '/compliance-explorer' },
       { title: 'Exposure', to: '/exposure' },
       { title: 'Toxic Combinations', to: '/toxic-combinations' },
       { title: 'Drift Detection', to: '/drift' },
@@ -80,6 +101,10 @@ const DefaultMenuItems: Array<MenuItem> = [
       { title: 'IaC Scanning', to: '/iac' },
       { title: 'Code Security (SAST)', to: '/code' },
       { title: 'Repository Scanning', to: '/repo-scan' },
+      { title: 'Supply Chain (SBOM)', to: '/supply-chain' },
+      { title: 'Application Posture', to: '/aspm' },
+      { title: 'Code-to-Cloud', to: '/code-to-cloud' },
+      { title: 'CI/CD Security Gate', to: '/ci-gate' },
     ],
   },
   {
@@ -87,6 +112,7 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: TopologyIcon,
     subItems: [
       { title: 'Identities (CIEM)', to: '/ciem' },
+      { title: 'Effective Access', to: '/effective-access' },
       { title: 'Data Security (DSPM)', to: '/dspm' },
       { title: 'AI Posture (AI-SPM)', to: '/ai-spm' },
     ],
@@ -96,9 +122,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: ThreatGraphIcon,
     subItems: [
       { title: 'Threat Intel', to: '/threat-intel' },
+      { title: 'Threat Intel Explorer', to: '/threat-intel-explorer' },
       { title: 'Threat Hunting', to: '/threat-hunt' },
       { title: 'IOC Matches', to: '/ioc-matches' },
       { title: 'Runtime (CDR)', to: '/runtime' },
+      { title: 'ATT&CK Coverage', to: '/attack-coverage' },
       { title: 'Investigation', to: '/investigation' },
     ],
   },
