@@ -143,8 +143,8 @@ func (h *Handler) GetThreatIntelFeeds(w http.ResponseWriter, r *http.Request) {
 				if err := fetchFeedJSON(ctx, e.URL, &b); err == nil {
 					feed.Count = b.IOCCount
 					limit := len(b.IOCs)
-					if limit > 200 {
-						limit = 200
+					if limit > 1000 {
+						limit = 1000
 					}
 					resp.MalwareIOCs = append(resp.MalwareIOCs, b.IOCs[:limit]...)
 				}
