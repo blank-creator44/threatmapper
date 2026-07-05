@@ -16,6 +16,25 @@ import { registryConnectorActionApi } from '@/features/common/data-component/Reg
 import { searchCloudFiltersApiLoader } from '@/features/common/data-component/searchCloudFiltersApiLoader';
 import { RootLayout } from '@/features/common/RootLayout';
 import { module as ciem } from '@/features/ciem/pages/CIEMView';
+import { module as complianceReport } from '@/features/compliance/pages/ComplianceReport';
+import { module as aiPosture } from '@/features/ai-spm/pages/AIPosture';
+import { module as codeSecurity } from '@/features/code/pages/CodeSecurity';
+import { module as repositoryScan } from '@/features/code/pages/RepositoryScan';
+import { module as driftDetection } from '@/features/drift/pages/DriftDetection';
+import { module as dspm } from '@/features/dspm/pages/DSPM';
+import { module as exposureManagement } from '@/features/exposure/pages/ExposureManagement';
+import { module as investigation } from '@/features/investigation/pages/Investigation';
+import { module as issues } from '@/features/toxic/pages/Issues';
+import { module as reports } from '@/features/reports/pages/Reports';
+import { module as runtimeProtection } from '@/features/runtime/pages/RuntimeProtection';
+import { module as threatHunt } from '@/features/hunt/pages/ThreatHunt';
+import { module as iacScan } from '@/features/iac/pages/IaCScan';
+import { module as policyManagement } from '@/features/policy/pages/PolicyManagement';
+import { module as softwareComposition } from '@/features/sca/pages/SoftwareComposition';
+import { module as toxicCombinations } from '@/features/toxic/pages/ToxicCombinations';
+import { module as remediationBoard } from '@/features/remediation/pages/RemediationBoard';
+import { module as securityOverview } from '@/features/security-overview/pages/SecurityOverview';
+import { module as iocMatches } from '@/features/threat-intel/pages/IOCMatchesView';
 import { module as threatIntel } from '@/features/threat-intel/pages/ThreatIntelView';
 import { module as dashboard } from '@/features/dashboard/pages/Dashboard';
 import { module as integrationsLayout } from '@/features/integrations/layouts/IntegrationsLayout';
@@ -195,6 +214,21 @@ export const privateRoutes: CustomRouteObject[] = [
         meta: { title: 'Dashboard' },
       },
       {
+        path: 'security-overview',
+        ...securityOverview,
+        meta: { title: 'Security Overview' },
+      },
+      {
+        path: 'issues',
+        ...issues,
+        meta: { title: 'Issues' },
+      },
+      {
+        path: 'compliance',
+        ...complianceReport,
+        meta: { title: 'Compliance' },
+      },
+      {
         path: 'ciem',
         ...ciem,
         meta: { title: 'Identities (CIEM)' },
@@ -203,6 +237,86 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'threat-intel',
         ...threatIntel,
         meta: { title: 'Threat Intel' },
+      },
+      {
+        path: 'exposure',
+        ...exposureManagement,
+        meta: { title: 'Exposure Management' },
+      },
+      {
+        path: 'toxic-combinations',
+        ...toxicCombinations,
+        meta: { title: 'Toxic Combinations' },
+      },
+      {
+        path: 'threat-hunt',
+        ...threatHunt,
+        meta: { title: 'Threat Hunting' },
+      },
+      {
+        path: 'runtime',
+        ...runtimeProtection,
+        meta: { title: 'Runtime Protection (CDR)' },
+      },
+      {
+        path: 'investigation',
+        ...investigation,
+        meta: { title: 'Incident Investigation' },
+      },
+      {
+        path: 'drift',
+        ...driftDetection,
+        meta: { title: 'Drift Detection' },
+      },
+      {
+        path: 'reports',
+        ...reports,
+        meta: { title: 'Reports' },
+      },
+      {
+        path: 'sca',
+        ...softwareComposition,
+        meta: { title: 'Software Composition (SCA)' },
+      },
+      {
+        path: 'iac',
+        ...iacScan,
+        meta: { title: 'IaC Scanning' },
+      },
+      {
+        path: 'ai-spm',
+        ...aiPosture,
+        meta: { title: 'AI Security Posture' },
+      },
+      {
+        path: 'code',
+        ...codeSecurity,
+        meta: { title: 'Code Security (SAST)' },
+      },
+      {
+        path: 'repo-scan',
+        ...repositoryScan,
+        meta: { title: 'Repository Scanning' },
+      },
+      {
+        path: 'dspm',
+        ...dspm,
+        meta: { title: 'Data Security (DSPM)' },
+      },
+      {
+        path: 'policies',
+        ...policyManagement,
+        meta: { title: 'Policy Management' },
+      },
+      {
+        path: 'ioc-matches',
+        ...iocMatches,
+        meta: { title: 'Malware IOC Matches' },
+      },
+      {
+        path: 'remediation',
+        ...remediationBoard,
+        meta: { title: 'Remediation' },
       },
       {
         path: 'inventory',
