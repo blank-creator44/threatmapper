@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kyro9 — Cloud risk, prioritized. Know what to fix first.</title>
+<meta name="description" content="Kyro9 is a cloud security platform that correlates real-time threat intelligence, identity risk (CIEM), and posture compliance into one prioritized risk score — so your team fixes what's actually exploitable." />
+<meta name="theme-color" content="#0B1220" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Kyro9 — Cloud risk, prioritized." />
+<meta property="og:description" content="Real-time threat intel, identity risk, and compliance correlated into one prioritized view." />
+<meta property="og:url" content="https://kyro9.com" />
+<meta property="og:site_name" content="Kyro9" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v8c0 7-4.6 12.5-11 16C9.6 26.5 5 21 5 14V6z' fill='%232563EB'/%3E%3Ctext x='16' y='20' font-family='monospace' font-size='10' font-weight='700' fill='%23fff' text-anchor='middle'%3EK9%3C/text%3E%3C/svg%3E" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --navy:#0B1220; --navy-2:#0E1729; --slate-900:#0F172A; --slate-800:#1A2438;
+    --slate-700:#243049; --border:#21304D; --border-2:#2C3E61;
+    --text:#EAF0FB; --muted:#9DAAC4; --muted-2:#697697;
+    --blue:#2F6BFF; --blue-2:#5C8BFF; --blue-soft:rgba(47,107,255,.14);
+    --red:#FB5B5B; --amber:#F6B23B; --green:#34D39A;
+    --maxw:1200px;
+    --sans:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sh:0 24px 60px -28px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--navy);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.08}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;position:relative}
+  .mono{font-family:var(--mono)}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--blue-2);letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,transform .15s,box-shadow .2s}
+  .btn:focus-visible{outline:2px solid var(--blue-2);outline-offset:2px}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 22px -10px var(--blue)}
+  .btn-primary:hover{background:#1F5BF5;transform:translateY(-1px);box-shadow:0 12px 28px -10px var(--blue)}
+  .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--border-2);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--blue-2);background:rgba(47,107,255,.08)}
+
+  /* header */
+  header{position:sticky;top:0;z-index:60;backdrop-filter:blur(12px);background:rgba(11,18,32,.82);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .logo svg{width:26px;height:26px}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{color:var(--muted);font-size:14.5px;font-weight:500;transition:color .15s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{display:flex;gap:10px;align-items:center}
+  .menu-btn{display:none;background:none;border:0;cursor:pointer;color:var(--text)}
+
+  /* hero */
+  .hero{padding:80px 0 56px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;top:-200px;right:-120px;width:560px;height:560px;background:radial-gradient(circle,var(--blue-soft),transparent 65%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.02fr 1.1fr;gap:52px;align-items:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--border-2);background:var(--slate-900);border-radius:999px;padding:6px 13px}
+  .badge .pip{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  h1.hh{font-size:clamp(34px,4.6vw,54px);margin:20px 0 0;max-width:16ch}
+  h1.hh em{font-style:normal;color:var(--blue-2)}
+  .hero p.sub{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:52ch;margin:18px 0 0}
+  .hero .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .hero .micro{margin-top:18px;font-size:13px;color:var(--muted-2);display:flex;gap:18px;flex-wrap:wrap}
+  .hero .micro span{display:flex;align-items:center;gap:6px}
+  .hero .micro svg{width:14px;height:14px;stroke:var(--green);fill:none}
+
+  /* dashboard mockup */
+  .panel{background:linear-gradient(180deg,var(--slate-900),var(--navy-2));border:1px solid var(--border-2);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+  .panel .chrome{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+  .panel .chrome i{width:10px;height:10px;border-radius:50%;background:#33415c;display:block}
+  .panel .chrome .ttl{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+  .dash{padding:18px}
+  .dash-top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-bottom:16px}
+  .gauge{width:104px;height:104px;position:relative;flex:0 0 auto}
+  .gauge .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .gauge .val b{font-family:var(--mono);font-size:26px;font-weight:600;color:#fff;line-height:1}
+  .gauge .val span{font-size:10px;color:var(--muted-2);letter-spacing:.1em;text-transform:uppercase}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi{background:var(--slate-800);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+  .kpi b{font-family:var(--mono);font-size:19px;color:#fff;display:block}
+  .kpi small{font-size:10.5px;color:var(--muted-2);letter-spacing:.04em;text-transform:uppercase}
+  .kpi.crit b{color:var(--red)} .kpi.warn b{color:var(--amber)}
+  .findings{border-top:1px solid var(--border);margin-top:4px;padding-top:12px}
+  .findings .fh{display:flex;justify-content:space-between;font-size:11px;color:var(--muted-2);font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .frow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(33,48,77,.55)}
+  .frow:last-child{border-bottom:0}
+  .sev{font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 7px;border-radius:5px;letter-spacing:.04em}
+  .sev.c{background:rgba(251,91,91,.16);color:var(--red)} .sev.h{background:rgba(246,178,59,.16);color:var(--amber)} .sev.m{background:rgba(92,139,255,.16);color:var(--blue-2)}
+  .frow .name{font-size:13px;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .frow .name small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted-2)}
+  .frow .score{font-family:var(--mono);font-size:14px;font-weight:600;color:#fff}
+  .tags{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+  .tag{font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(251,91,91,.12);color:var(--red);letter-spacing:.04em}
+
+  /* logos / proof */
+  .proof{padding:30px 0;border-bottom:1px solid var(--border)}
+  .proof p{text-align:center;color:var(--muted-2);font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+  .proof .row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:12.5px;color:var(--muted);border:1px solid var(--border);border-radius:7px;padding:8px 15px;background:var(--slate-900)}
+
+  section.block{padding:84px 0;position:relative}
+  .head{max-width:60ch}
+  .head.center{margin:0 auto;text-align:center}
+  .head h2{font-size:clamp(27px,3.6vw,40px);margin-top:12px}
+  .head p{color:var(--muted);margin-top:13px;font-size:16.5px}
+
+  /* platform grid */
+  .grid{display:grid;gap:18px;margin-top:46px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:linear-gradient(180deg,var(--slate-900),var(--navy-2));border:1px solid var(--border);border-radius:13px;padding:24px;transition:border-color .2s,transform .2s,box-shadow .2s}
+  .card:hover{border-color:var(--border-2);transform:translateY(-3px);box-shadow:0 18px 38px -24px rgba(0,0,0,.8)}
+  .card .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);border:1px solid rgba(47,107,255,.28);margin-bottom:16px}
+  .card .ic svg{width:21px;height:21px;stroke:var(--blue-2);fill:none;stroke-width:1.7}
+  .card h3{font-size:18px;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:14.5px;margin-top:9px}
+  .card .meta{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+
+  /* attack path */
+  .ap{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+  .ap-vis{background:linear-gradient(180deg,var(--slate-900),var(--navy-2));border:1px solid var(--border-2);border-radius:14px;padding:26px;box-shadow:var(--sh)}
+  .ap-vis svg{width:100%;height:auto;display:block}
+  .ap-list{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+  .ap-item{display:flex;gap:13px}
+  .ap-item .n{flex:0 0 auto;width:26px;height:26px;border-radius:7px;background:var(--blue-soft);border:1px solid rgba(47,107,255,.3);color:var(--blue-2);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600}
+  .ap-item b{font-size:15px}.ap-item p{color:var(--muted);font-size:14px;margin-top:2px}
+
+  /* stats band */
+  .band{background:linear-gradient(180deg,var(--navy-2),var(--slate-900));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat{padding:42px 22px;text-align:center;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:0}
+  .stat .v{font-family:var(--mono);font-size:clamp(28px,4vw,40px);font-weight:600;color:#fff}
+  .stat .k{color:var(--muted);font-size:13.5px;margin-top:6px}
+
+  /* coverage */
+  .cov{grid-template-columns:repeat(4,1fr)}
+  .cov .item{display:flex;align-items:center;gap:11px;padding:15px 16px;border:1px solid var(--border);border-radius:10px;background:var(--slate-900);font-size:13.5px;color:var(--text)}
+  .cov .item svg{width:19px;height:19px;stroke:var(--blue-2);fill:none;stroke-width:1.7;flex:0 0 auto}
+
+  /* testimonials */
+  .quote{background:var(--slate-900);border:1px solid var(--border);border-radius:13px;padding:26px}
+  .quote .stars{color:var(--amber);font-size:13px;letter-spacing:2px;margin-bottom:12px;font-family:var(--mono)}
+  .quote p{font-size:15.5px;color:var(--text)}
+  .quote .who{display:flex;align-items:center;gap:11px;margin-top:20px}
+  .quote .av{width:38px;height:38px;border-radius:8px;background:var(--blue-soft);border:1px solid rgba(47,107,255,.3);display:grid;place-items:center;font-weight:700;color:var(--blue-2);font-size:13px}
+  .quote .who b{font-size:13.5px}.quote .who span{display:block;color:var(--muted-2);font-size:11.5px;font-family:var(--mono)}
+
+  /* cta */
+  .cta{position:relative;border:1px solid var(--border-2);border-radius:18px;padding:60px 32px;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% -10%,var(--blue-soft),transparent 55%),var(--slate-900)}
+  .cta h2{font-size:clamp(27px,4vw,42px)}
+  .cta p{color:var(--muted);margin:13px auto 26px;max-width:48ch}
+
+  /* footer */
+  footer{border-top:1px solid var(--border);padding:52px 0 32px;margin-top:36px;background:var(--navy-2)}
+  .fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+  footer .logo{margin-bottom:13px}
+  footer .desc{color:var(--muted-2);font-size:13.5px;max-width:34ch}
+  .fcol h4{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-bottom:13px}
+  .fcol a{display:block;color:var(--muted);font-size:13.5px;padding:4px 0;transition:color .15s}
+  .fcol a:hover{color:var(--blue-2)}
+  .socials{display:flex;gap:10px;margin-top:16px}
+  .socials a{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:.15s}
+  .socials a:hover{border-color:var(--blue-2);color:var(--blue-2)}.socials svg{width:17px;height:17px}
+  .fbot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:38px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted-2);font-size:12.5px}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:960px){
+    .hero-grid,.ap{grid-template-columns:1fr;gap:36px}
+    .g3,.cov{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:680px){
+    .nav-links{display:none}.menu-btn{display:block}
+    .nav-links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--navy-2);padding:16px 24px;border-bottom:1px solid var(--border);gap:6px}
+    .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat{border-bottom:1px solid var(--border)}
+    .g3,.cov,.fgrid{grid-template-columns:1fr}
+    .dash-top{grid-template-columns:1fr}.gauge{margin:0 auto}
+    section.block{padding:60px 0}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#" aria-label="Kyro9 home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5l11.5 4v7.6c0 7.2-4.8 12.8-11.5 15.9C9.3 26.9 4.5 21.3 4.5 14.1V6.5z" fill="none" stroke="#2F6BFF" stroke-width="1.7"/><path d="M11 11h2.4v3.3L16.6 11h2.9l-3.6 4 3.8 5h-3l-2.4-3.4-.9 1v2.4H11z" fill="#5C8BFF"/></svg>
+      Kyro9
+    </a>
+    <nav class="nav-links" id="nav">
+      <a href="#platform">Platform</a><a href="#how">How it works</a>
+      <a href="#coverage">Coverage</a><a href="#customers">Customers</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#demo">Sign in</a>
+      <a class="btn btn-primary" href="#demo">Book a demo</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="pip"></span> Live threat feeds · updated every 5h</span>
+      <h1 class="hh">Cloud risk, <em>prioritized.</em> Know what to fix first.</h1>
+      <p class="sub">Kyro9 correlates real-time threat intelligence, identity exposure, and posture compliance into a single risk score — so your team stops triaging 15,000 alerts and remediates the handful that are actually exploitable.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo">Book a demo
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn btn-ghost" href="#platform">Explore the platform</a>
+      </div>
+      <div class="micro">
+        <span><svg stroke-width="2.4" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Read-only, agentless onboarding</span>
+        <span><svg stroke-width="2.4" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Live in under 30 minutes</span>
+      </div>
+    </div>
+
+    <!-- Product mockup: Risk dashboard -->
+    <div class="panel reveal" role="img" aria-label="Kyro9 risk dashboard showing a unified risk score of 87, asset counts, and top prioritized findings.">
+      <div class="chrome"><i></i><i></i><i></i><span class="ttl">kyro9 · risk overview</span></div>
+      <div class="dash">
+        <div class="dash-top">
+          <div class="gauge">
+            <svg viewBox="0 0 36 36" width="104" height="104" aria-hidden="true">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#243049" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#FB5B5B" stroke-width="3" stroke-linecap="round" stroke-dasharray="87 100" transform="rotate(-90 18 18)"/>
+            </svg>
+            <div class="val"><b>87</b><span>Risk</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi crit"><b>12</b><small>Critical</small></div>
+            <div class="kpi warn"><b>48</b><small>High</small></div>
+            <div class="kpi"><b>207</b><small>Assets</small></div>
+          </div>
+        </div>
+        <div class="findings">
+          <div class="fh"><span>Top prioritized findings</span><span>Risk ↓</span></div>
+          <div class="frow"><span class="sev c">CRIT</span><div class="name">openssh RCE · internet-facing host<small>ec2 i-0a91 · public</small></div><span class="score">98</span></div>
+          <div class="frow"><span class="sev c">CRIT</span><div class="name">Admin role assumable by *<span class="tags"><span class="tag">KEV</span><span class="tag">RANSOM</span></span><small>role/deploy-prod · no MFA</small></div><span class="score">94</span></div>
+          <div class="frow"><span class="sev h">HIGH</span><div class="name">Public S3 bucket · PII detected<small>bucket/cust-exports</small></div><span class="score">81</span></div>
+          <div class="frow"><span class="sev h">HIGH</span><div class="name">Log4Shell on reachable workload<small>svc/payments-api</small></div><span class="score">76</span></div>
+          <div class="frow"><span class="sev m">MED</span><div class="name">Over-privileged service account<small>sa/ci-runner · 41 unused perms</small></div><span class="score">59</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<div class="proof"><div class="wrap">
+  <p>One scan. Every major compliance framework.</p>
+  <div class="row">
+    <span class="chip">SOC 2</span><span class="chip">PCI DSS</span><span class="chip">CIS Benchmarks</span>
+    <span class="chip">NIST 800-53</span><span class="chip">GDPR</span><span class="chip">AWS FSBP</span>
+  </div>
+</div></div>
+
+<!-- PLATFORM -->
+<section class="block" id="platform">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">The platform</span>
+      <h2>Every layer of cloud risk, correlated in one place.</h2>
+      <p>Posture, identities, vulnerabilities, and live threat intel — fused into one graph and ranked by real exploitability, not raw severity.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></div>
+        <h3>Cloud Posture &amp; Compliance</h3><p>Agentless CSPM across AWS, GCP and Azure, mapped to SOC 2, PCI, CIS, NIST, GDPR and AWS FSBP with auditor-ready exports.</p><div class="meta">CSPM</div></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
+        <h3>Real-Time Threat Intelligence</h3><p>Self-hosted feeds — CISA KEV, VulnCheck, EPSS, abuse.ch malware IOCs and newly-published CVEs — refreshed every 5 hours, no vendor CDN dependency.</p><div class="meta">Threat Intel</div></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <h3>Identity Security · CIEM</h3><p>Map every cloud identity, privilege and trust path. Surface admin, over-privileged and toxic identities before they become an attack path.</p><div class="meta">CIEM</div></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M21 7v5h-5"/></svg></div>
+        <h3>Unified Risk Prioritization</h3><p>A single 0–100 score fusing CVSS, EPSS, KEV, known-ransomware use and internet reachability — so the few exposures that matter rise to the top.</p><div class="meta">Risk Engine</div></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 18v2M16 18v2"/></svg></div>
+        <h3>Attack-Path Analysis</h3><p>Correlate exposure, identity and vulnerabilities into the toxic combinations an attacker would actually chain to reach your crown jewels.</p><div class="meta">Graph</div></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>AI-Powered Remediation</h3><p>Generate exact, context-aware fixes — CLI, Terraform or Pulumi — for any finding, with bring-your-own-model support.</p><div class="meta">GenAI</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS / ATTACK PATH -->
+<section class="block" id="how" style="border-top:1px solid var(--border);background:var(--navy-2)">
+  <div class="wrap ap">
+    <div class="reveal">
+      <span class="eyebrow">How it works</span>
+      <h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:12px">We don't just list findings. We show the path.</h2>
+      <p style="color:var(--muted);margin-top:12px;font-size:16px">A critical CVE on an isolated box is noise. The same CVE on an internet-facing host with an assumable admin role is a breach waiting to happen. Kyro9 connects the dots.</p>
+      <div class="ap-list">
+        <div class="ap-item"><span class="n">1</span><div><b>Ingest</b><p>Agentless connect to cloud, hosts, containers and registries — read-only.</p></div></div>
+        <div class="ap-item"><span class="n">2</span><div><b>Correlate</b><p>Fuse posture, identities and vulns with live exploit &amp; malware intel into one graph.</p></div></div>
+        <div class="ap-item"><span class="n">3</span><div><b>Prioritize</b><p>Score every exposure 0–100 by real exploitability and blast radius.</p></div></div>
+        <div class="ap-item"><span class="n">4</span><div><b>Remediate</b><p>Hand engineers the exact fix, with the attack path that justifies it.</p></div></div>
+      </div>
+    </div>
+    <div class="ap-vis reveal">
+      <svg viewBox="0 0 440 240" aria-label="Attack path: the internet reaches an exposed host with a critical CVE, which holds an assumable admin role leading to a sensitive data store.">
+        <defs><marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#FB5B5B"/></marker></defs>
+        <line x1="74" y1="60" x2="150" y2="120" stroke="#FB5B5B" stroke-width="1.8" marker-end="url(#arw)"/>
+        <line x1="186" y1="120" x2="270" y2="60" stroke="#FB5B5B" stroke-width="1.8" marker-end="url(#arw)"/>
+        <line x1="290" y1="86" x2="290" y2="150" stroke="#FB5B5B" stroke-width="1.8" marker-end="url(#arw)"/>
+        <g><circle cx="58" cy="52" r="22" fill="#0F172A" stroke="#2C3E61" stroke-width="1.5"/><path d="M58 38a14 14 0 100 28 14 14 0 000-28M44 52h28M58 38c4 4 4 24 0 28M58 38c-4 4-4 24 0 28" fill="none" stroke="#9DAAC4" stroke-width="1.2"/><text x="58" y="86" fill="#9DAAC4" font-size="10" text-anchor="middle" font-family="monospace">internet</text></g>
+        <g><rect x="146" y="100" width="76" height="44" rx="8" fill="#1A1020" stroke="#FB5B5B" stroke-width="1.6"/><text x="184" y="120" fill="#FB5B5B" font-size="9" text-anchor="middle" font-family="monospace" font-weight="600">EXPOSED</text><text x="184" y="133" fill="#EAF0FB" font-size="9" text-anchor="middle" font-family="monospace">host · CVE-98</text><text x="184" y="160" fill="#9DAAC4" font-size="10" text-anchor="middle" font-family="monospace">ec2 i-0a91</text></g>
+        <g><rect x="252" y="40" width="76" height="44" rx="8" fill="#1A1020" stroke="#F6B23B" stroke-width="1.6"/><text x="290" y="60" fill="#F6B23B" font-size="9" text-anchor="middle" font-family="monospace" font-weight="600">ADMIN ROLE</text><text x="290" y="73" fill="#EAF0FB" font-size="9" text-anchor="middle" font-family="monospace">no MFA · *</text></g>
+        <g><rect x="252" y="150" width="76" height="44" rx="8" fill="#0F172A" stroke="#2C3E61" stroke-width="1.5"/><path d="M278 162c0-3 24-3 24 0v18c0 3-24 3-24 0z" fill="none" stroke="#5C8BFF" stroke-width="1.3"/><ellipse cx="290" cy="162" rx="12" ry="3" fill="none" stroke="#5C8BFF" stroke-width="1.3"/><text x="290" y="208" fill="#9DAAC4" font-size="10" text-anchor="middle" font-family="monospace">PII store</text></g>
+        <text x="392" y="120" fill="#FB5B5B" font-size="11" text-anchor="middle" font-family="monospace" font-weight="600">RISK 98</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="band"><div class="wrap"><div class="stats">
+  <div class="stat reveal"><div class="v"><span data-count="4962">0</span>+</div><div class="k">Actively-exploited CVEs tracked</div></div>
+  <div class="stat reveal"><div class="v"><span data-count="1049">0</span>+</div><div class="k">Live malware indicators (IOCs)</div></div>
+  <div class="stat reveal"><div class="v">&lt;<span data-count="10">0</span>h</div><div class="k">New threat to your dashboard</div></div>
+  <div class="stat reveal"><div class="v"><span data-count="6">0</span></div><div class="k">Compliance frameworks, one scan</div></div>
+</div></div></div>
+
+<!-- COVERAGE -->
+<section class="block" id="coverage">
+  <div class="wrap">
+    <div class="head center reveal"><span class="eyebrow">Coverage</span><h2>Built for your entire cloud estate.</h2></div>
+    <div class="grid cov">
+      <div class="item reveal"><svg viewBox="0 0 24 24"><path d="M4 17h16M6 17V7h12v10M9 7V4h6v3"/></svg>AWS · GCP · Azure</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Kubernetes &amp; containers</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>Hosts &amp; workloads</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>Internet exposure</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>IAM &amp; identities</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H4z"/><path d="M4 20h16M9 16v4M15 16v4"/></svg>Registries &amp; images</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2"/></svg>Secrets &amp; malware</div>
+      <div class="item reveal"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>SIEM · Slack · Jira</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="block" id="customers" style="border-top:1px solid var(--border);background:var(--navy-2)">
+  <div class="wrap">
+    <div class="head center reveal"><span class="eyebrow">Customers</span><h2>Security teams who can't afford noise.</h2></div>
+    <div class="grid g3">
+      <div class="quote reveal"><div class="stars">★★★★★</div><p>"Kyro9 collapsed a 4,000-finding backlog into the 30 that actually mattered. The attack-path view sold our board in one slide."</p>
+        <div class="who"><div class="av">RT</div><div><b>Rachel T.</b><span>Head of Security · fintech</span></div></div></div>
+      <div class="quote reveal"><div class="stars">★★★★★</div><p>"The real-time exploit feed flagged a KEV CVE on an exposed host hours before it hit the mainstream advisories. That's the whole game."</p>
+        <div class="who"><div class="av">MK</div><div><b>Marcus K.</b><span>Cloud Security Lead · SaaS</span></div></div></div>
+      <div class="quote reveal"><div class="stars">★★★★★</div><p>"CIEM plus posture in one view finally let us prove least-privilege to auditors. SOC 2 prep dropped from weeks to days."</p>
+        <div class="who"><div class="av">AV</div><div><b>Aisha V.</b><span>VP Engineering · healthtech</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="block" id="demo">
+  <div class="wrap"><div class="cta reveal">
+    <span class="eyebrow">Get started</span>
+    <h2>See your real risk in 30 minutes.</h2>
+    <p>Connect a cloud account read-only and watch Kyro9 surface your top exploitable exposures — live, ranked, with the fix attached.</p>
+    <div class="cta-row" style="justify-content:center">
+      <a class="btn btn-primary" href="mailto:demo@kyro9.com">Book a demo</a>
+      <a class="btn btn-ghost" href="mailto:hello@kyro9.com">Contact sales</a>
+    </div>
+  </div></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5l11.5 4v7.6c0 7.2-4.8 12.8-11.5 15.9C9.3 26.9 4.5 21.3 4.5 14.1V6.5z" fill="none" stroke="#2F6BFF" stroke-width="1.7"/><path d="M11 11h2.4v3.3L16.6 11h2.9l-3.6 4 3.8 5h-3l-2.4-3.4-.9 1v2.4H11z" fill="#5C8BFF"/></svg>Kyro9</a>
+        <p class="desc">Real-time cloud threat exposure management. Know your real risk — and fix what matters first.</p>
+        <div class="socials">
+          <a href="#" aria-label="X"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h3l-7 8 8 12h-6l-5-7-5 7H3l8-9L3 2h6l4 6z"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 4a2 2 0 110 4 2 2 0 010-4zM3 9h3v12H3zM9 9h3v2c.6-1 2-2 4-2 3 0 5 2 5 6v6h-3v-5c0-2-1-3-2.5-3S12 14 12 16v5H9z"/></svg></a>
+          <a href="#" aria-label="GitHub"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3 19.5c.5 0 .7-.2.7-.5v-2c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6 0-.6 0-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7 0-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9 9 0 015 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.1 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.5 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg></a>
+        </div>
+      </div>
+      <div class="fcol"><h4>Platform</h4><a href="#platform">Posture &amp; Compliance</a><a href="#platform">Threat Intelligence</a><a href="#platform">Identity · CIEM</a><a href="#platform">AI Remediation</a></div>
+      <div class="fcol"><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Blog</a><a href="mailto:hello@kyro9.com">Contact</a></div>
+      <div class="fcol"><h4>Legal</h4><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security</a><a href="#">Trust Center</a></div>
+    </div>
+    <div class="fbot"><span>© <span id="yr">2026</span> Kyro9, Inc. All rights reserved.</span><span class="mono">kyro9.com</span></div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  var mb=document.getElementById('menuBtn'),nav=document.getElementById('nav');
+  if(mb) mb.addEventListener('click',function(){nav.classList.toggle('open')});
+  nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open')})});
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el){
+    var t=+el.dataset.count,dur=1300,t0=null;
+    if(reduce){el.textContent=t.toLocaleString();return;}
+    function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);
+      el.textContent=Math.floor((1-Math.pow(1-p,3))*t).toLocaleString();
+      if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(function(n){if(!n.dataset.done){n.dataset.done=1;countUp(n);}});
+    io.unobserve(e.target);}});},{threshold:.18});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>
