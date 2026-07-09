@@ -239,11 +239,11 @@ const ScanDeepfenceSystem = () => {
   return (
     <div className="mt-6 flex items-center gap-x-1">
       <Switch
-        label="Scan selected Deepfence images/containers"
+        label="Scan selected Kyro9 images/containers"
         name="scanDeepfenceSystem"
       />
       <Tooltip
-        content="If the resources you have selected for the scan include Deepfence images/containers, you can enable this option to scan them. Deepfence images/containers are not scanned by default."
+        content="If the resources you have selected for the scan include Kyro9 images/containers, you can enable this option to scan them. Kyro9 images/containers are not scanned by default."
         triggerAsChild
       >
         <span className="w-4 h-4">

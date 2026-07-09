@@ -17,12 +17,9 @@ const THEME_PREFRENCE_STORAGE_KEY = 'theme';
 function getCurrentThemeModeFromStorage(): Mode {
   const themePrefrence = localStorage.getItem(THEME_PREFRENCE_STORAGE_KEY);
   if (!themePrefrence || ![THEME_LIGHT, THEME_DARK].includes(themePrefrence)) {
-    // this means user has not set any explicit prefrence, so we use device theme
-    const deviceTheme =
-      !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? THEME_DARK
-        : THEME_LIGHT;
-    return deviceTheme;
+    // Kyro9: default to the light theme when the user has no explicit preference
+    // (ignore the OS dark-mode preference). Users can still switch via the theme menu.
+    return THEME_LIGHT;
   }
   return themePrefrence as Mode;
 }

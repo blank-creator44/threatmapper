@@ -168,7 +168,7 @@ export const AWSCloudFormation = () => {
         >
           <div className="text-p7a text-text-text-and-icon">
             <p>
-              Deploy all modules for Deepfence Posture Scanner for a single account. For
+              Deploy all modules for Kyro9 Posture Scanner for a single account. For
               information on AWS Organizations and account types, see AWS docs.
             </p>
             <Suspense

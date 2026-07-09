@@ -164,11 +164,11 @@ export DEEPFENCE_KEY="${PLACEHOLDER_API_KEY}"`}
               <span className="w-6 h-6 flex items-center justify-center">3</span>
             </StepIndicator>
           }
-          title="Start Deepfence agent"
+          title="Start Kyro9 agent"
         >
           <div>
             <p className="mb-2.5 text-p7a text-text-text-and-icon">
-              Run the following command as a privileged user to start Deepfence agent.
+              Run the following command as a privileged user to start Kyro9 agent.
             </p>
             <Card className="w-full relative py-2 px-4">
               <Command command="sudo bash install_deepfence_agent.sh" />
@@ -177,7 +177,7 @@ export DEEPFENCE_KEY="${PLACEHOLDER_API_KEY}"`}
           <div className="mt-4">
             <p className="mb-2.5 text-p7a text-text-text-and-icon">
               This will also create a new file <b>uninstall_deepfence.sh</b>. You can run
-              to to uninstall Deepfence agent.
+              to to uninstall Kyro9 agent.
             </p>
             <Card className="w-full relative py-2 px-4">
               <Command command="sudo bash uninstall_deepfence.sh" />
