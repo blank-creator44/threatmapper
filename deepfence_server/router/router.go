@@ -3,9 +3,12 @@ package router
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/casbin/casbin/v2"
 	"github.com/deepfence/ThreatMapper/deepfence_server/apiDocs"
@@ -68,6 +71,62 @@ var (
 
 	ErrJwtSignKeyNotFound = errors.New("jwt sign key not found")
 )
+
+// loginRateLimiter is a small in-memory per-client fixed-window limiter used to
+// blunt online password-guessing on the login endpoint (no external dep). The
+// console sits behind the nginx router, so the real client IP is in
+// X-Forwarded-For / X-Real-IP rather than RemoteAddr.
+func loginRateLimiter(maxAttempts int, window time.Duration) func(http.Handler) http.Handler {
+	var mu sync.Mutex
+	hits := map[string][]int64{}
+
+	clientIP := func(r *http.Request) string {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			if i := strings.IndexByte(xff, ','); i >= 0 {
+				return strings.TrimSpace(xff[:i])
+			}
+			return strings.TrimSpace(xff)
+		}
+		if xr := r.Header.Get("X-Real-IP"); xr != "" {
+			return strings.TrimSpace(xr)
+		}
+		if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+			return host
+		}
+		return r.RemoteAddr
+	}
+
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ip := clientIP(r)
+			now := time.Now().UnixNano()
+			cutoff := now - int64(window)
+
+			mu.Lock()
+			// safety valve so a flood of unique IPs can't grow the map unbounded
+			if len(hits) > 50000 {
+				hits = map[string][]int64{}
+			}
+			recent := hits[ip][:0]
+			for _, t := range hits[ip] {
+				if t > cutoff {
+					recent = append(recent, t)
+				}
+			}
+			if len(recent) >= maxAttempts {
+				hits[ip] = recent
+				mu.Unlock()
+				w.Header().Set("Retry-After", fmt.Sprintf("%d", int(window.Seconds())))
+				http.Error(w, "too many login attempts, please try again later", http.StatusTooManyRequests)
+				return
+			}
+			hits[ip] = append(recent, now)
+			mu.Unlock()
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
 
 func init() {
 	enableDebugStr := os.Getenv("DF_ENABLE_DEBUG")
@@ -157,7 +216,7 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 		r.Group(func(r chi.Router) {
 			r.Post("/user/register", dfHandler.RegisterUser)
 			r.Post("/user/invite/register", dfHandler.RegisterInvitedUser)
-			r.Post("/user/login", dfHandler.LoginHandler)
+			r.With(loginRateLimiter(10, time.Minute)).Post("/user/login", dfHandler.LoginHandler)
 
 			r.Post("/user/reset-password/request", dfHandler.ResetPasswordRequest)
 			r.Post("/user/reset-password/verify", dfHandler.ResetPasswordVerification)
@@ -267,13 +326,13 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/threat-hunt", dfHandler.ThreatHunt)
 				r.Post("/investigation", dfHandler.GetInvestigation)
 				r.Post("/posture-report", dfHandler.GetPostureReport)
-				r.Post("/drift/baseline", dfHandler.SetDriftBaseline)
+				r.Post("/drift/baseline", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.SetDriftBaseline))
 				r.Post("/drift/check", dfHandler.CheckDrift)
-				r.Post("/runtime/ingest", dfHandler.IngestRuntime)
+				r.Post("/runtime/ingest", dfHandler.AuthHandler(ResourceScanReport, PermissionIngest, dfHandler.IngestRuntime))
 				r.Post("/runtime/simulate", dfHandler.SimulateRuntime)
 				r.Post("/runtime/alerts", dfHandler.ListRuntimeAlerts)
-				r.Post("/runtime/respond", dfHandler.RespondRuntime)
-				r.Post("/repo-scan", dfHandler.ScanRepo)
+				r.Post("/runtime/respond", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.RespondRuntime))
+				r.Post("/repo-scan", dfHandler.AuthHandler(ResourceScan, PermissionStart, dfHandler.ScanRepo))
 				r.Post("/issues", dfHandler.GetIssues)
 				r.Post("/attack-paths", dfHandler.GetAttackPaths)
 				r.Post("/attack-coverage", dfHandler.GetAttackCoverage)
@@ -283,19 +342,19 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/compliance-explorer", dfHandler.GetComplianceControls)
 				r.Post("/compliance/packs", dfHandler.GetCompliancePacks)
 				r.Post("/aspm", dfHandler.GetASPM)
-				r.Post("/ai-analyst", dfHandler.AISecurityAnalyst)
-				r.Post("/ai-autofix", dfHandler.GenerateRemediation)
+				r.Post("/ai-analyst", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.AISecurityAnalyst))
+				r.Post("/ai-autofix", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.GenerateRemediation))
 				r.Post("/business-risk", dfHandler.GetBusinessRisk)
-				r.Post("/business-context/upsert", dfHandler.UpsertBusinessContext)
+				r.Post("/business-context/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertBusinessContext))
 				r.Post("/policy/list", dfHandler.ListPolicies)
-				r.Post("/policy/upsert", dfHandler.UpsertPolicy)
-				r.Post("/policy/delete", dfHandler.DeletePolicy)
+				r.Post("/policy/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertPolicy))
+				r.Post("/policy/delete", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.DeletePolicy))
 				r.Post("/remediation/list", dfHandler.ListRemediations)
-				r.Post("/remediation/upsert", dfHandler.UpsertRemediation)
+				r.Post("/remediation/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertRemediation))
 				r.Post("/automation/rules/list", dfHandler.ListAutomationRules)
-				r.Post("/automation/rules/upsert", dfHandler.UpsertAutomationRule)
-				r.Post("/automation/rules/delete", dfHandler.DeleteAutomationRule)
-				r.Post("/automation/evaluate", dfHandler.EvaluateAutomationRules)
+				r.Post("/automation/rules/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertAutomationRule))
+				r.Post("/automation/rules/delete", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.DeleteAutomationRule))
+				r.Post("/automation/evaluate", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.EvaluateAutomationRules))
 				r.Post("/automation/activity", dfHandler.ListRuleActivity)
 				r.Post("/vulnerabilities", dfHandler.GetVulnerabilities)
 				r.Post("/secrets", dfHandler.GetSecrets)
