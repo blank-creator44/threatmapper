@@ -99,9 +99,9 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: SecretsIcon,
     subItems: [
       { title: 'IaC Scanning', to: '/iac' },
-      { title: 'Code Security (SAST)', to: '/code' },
+      { title: 'SAST Scanning', to: '/code' },
       { title: 'Repository Scanning', to: '/repo-scan' },
-      { title: 'Supply Chain (SBOM)', to: '/supply-chain' },
+      { title: 'Supply Chain', to: '/supply-chain' },
       { title: 'Application Posture', to: '/aspm' },
       { title: 'Code-to-Cloud', to: '/code-to-cloud' },
       { title: 'CI/CD Security Gate', to: '/ci-gate' },
@@ -113,8 +113,8 @@ const DefaultMenuItems: Array<MenuItem> = [
     subItems: [
       { title: 'Identities (CIEM)', to: '/ciem' },
       { title: 'Effective Access', to: '/effective-access' },
-      { title: 'Data Security (DSPM)', to: '/dspm' },
-      { title: 'AI Posture (AI-SPM)', to: '/ai-spm' },
+      { title: 'Data (DSPM)', to: '/dspm' },
+      { title: 'AI Posture', to: '/ai-spm' },
     ],
   },
   {
@@ -122,7 +122,7 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: ThreatGraphIcon,
     subItems: [
       { title: 'Threat Intel', to: '/threat-intel' },
-      { title: 'Threat Intel Explorer', to: '/threat-intel-explorer' },
+      { title: 'Intel Explorer', to: '/threat-intel-explorer' },
       { title: 'Threat Hunting', to: '/threat-hunt' },
       { title: 'IOC Matches', to: '/ioc-matches' },
       { title: 'Runtime (CDR)', to: '/runtime' },
