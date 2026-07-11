@@ -69,14 +69,14 @@ const Reports = () => {
             </button>
             <button
               onClick={() => window.print()}
-              className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-300"
+              className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-500 dark:text-gray-300"
             >
               Print / PDF
             </button>
           </div>
         ) : null}
       </div>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Executive security posture report — a point-in-time snapshot for leadership and auditors.
       </p>
 
@@ -93,7 +93,7 @@ const Reports = () => {
               <div className="text-p3 text-text-input-value">
                 Security posture score: <span className="font-bold">{data.security_score}/100</span>
               </div>
-              <div className="text-p5 text-gray-400 mt-1">
+              <div className="text-p5 text-gray-500 dark:text-gray-400 mt-1">
                 Compliance {data.compliance_percent.toFixed(1)}% · generated{' '}
                 {data.generated_at?.replace('T', ' ').replace('Z', ' UTC')}
               </div>
@@ -104,7 +104,7 @@ const Reports = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7">
             {data.metrics.map((m, i) => (
               <div key={i} className="rounded-lg bg-bg-card px-4 py-3">
-                <div className="text-p6 text-gray-400">{m.label}</div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400">{m.label}</div>
                 <div className="text-h3 mt-0.5">{m.value.toLocaleString()}</div>
               </div>
             ))}
@@ -114,7 +114,7 @@ const Reports = () => {
             <>
               <h2 className="text-h5 mb-2">Compliance by framework</h2>
               <table className="w-full text-left text-p4">
-                <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                   <tr>
                     <th className="py-2 pr-4">Framework</th>
                     <th className="py-2 pr-4">Passed</th>

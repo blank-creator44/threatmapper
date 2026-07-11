@@ -31,7 +31,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 function riskColor(s: number): string {
   if (s >= 80) return 'text-red-500';
@@ -56,7 +56,7 @@ const SoftwareComposition = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Software Composition (SCA)</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Vulnerable open-source dependencies across your scanned workloads and images,
         ranked by unified risk.
       </p>
@@ -75,14 +75,14 @@ const SoftwareComposition = () => {
           </div>
 
           {data.components.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No vulnerable components yet. Run a vulnerability scan on a host, container
               image, or registry — vulnerable open-source dependencies are aggregated and
               ranked here automatically.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Package</th>
                   <th className="py-2 pr-4">Version</th>
@@ -99,7 +99,7 @@ const SoftwareComposition = () => {
                     <td className="py-2 pr-4 font-mono text-p5 text-text-input-value">
                       {c.package}
                     </td>
-                    <td className="py-2 pr-4 font-mono text-p5 text-gray-400">
+                    <td className="py-2 pr-4 font-mono text-p5 text-gray-500 dark:text-gray-400">
                       {c.version || '—'}
                     </td>
                     <td className="py-2 pr-4 text-orange-400">{c.vuln_count}</td>

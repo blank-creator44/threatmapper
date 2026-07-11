@@ -1,5 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { cn } from 'tailwind-preset';
 
 import { authedJSONPost } from '@/utils/feedFetch';
 
@@ -32,7 +35,7 @@ const AIAnalyst = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">AI Security Analyst</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Ask about your environment in plain language. Grounded in your live security graph and
         powered by your own model (self-hosted / Groq / OpenRouter) — no data leaves your control.
       </p>
@@ -59,7 +62,7 @@ const AIAnalyst = () => {
           <button
             key={s}
             onClick={() => run(s)}
-            className="text-p6 px-2.5 py-1 rounded-full border border-bg-grid-border text-gray-400 hover:text-text-input-value hover:border-accent-accent"
+            className="text-p6 px-2.5 py-1 rounded-full border border-bg-grid-border text-gray-500 dark:text-gray-400 hover:text-text-input-value hover:border-accent-accent"
           >
             {s}
           </button>
@@ -71,7 +74,7 @@ const AIAnalyst = () => {
       ) : null}
 
       {mutation.isLoading ? (
-        <div className="rounded-lg bg-bg-card px-5 py-6 text-gray-400 text-p4 animate-pulse">
+        <div className="rounded-lg bg-bg-card px-5 py-6 text-gray-500 dark:text-gray-400 text-p4 animate-pulse">
           Reading your security graph and reasoning…
         </div>
       ) : null}
@@ -85,21 +88,36 @@ const AIAnalyst = () => {
                 'font-mono text-[10px] px-1.5 py-0.5 rounded ' +
                 (data.source === 'ai'
                   ? 'bg-blue-500/15 text-blue-300'
-                  : 'bg-gray-500/15 text-gray-400')
+                  : 'bg-gray-500/15 text-gray-500 dark:text-gray-400')
               }
             >
               {data.source === 'ai' ? 'AI-GENERATED' : 'GRAPH ANALYSIS'}
             </span>
           </div>
-          <div className="text-p4 text-text-input-value whitespace-pre-wrap leading-relaxed">
-            {data.answer}
+          <div
+            className={cn(
+              'text-p4 text-text-input-value leading-relaxed',
+              'prose prose-sm max-w-none dark:prose-invert',
+              'prose-headings:text-text-text-and-icon prose-p:break-words',
+              'prose-ul:list-disc prose-ul:list-inside prose-ol:list-decimal prose-ol:list-inside',
+              'prose-table:w-full prose-table:border-collapse prose-table:my-2',
+              'prose-th:border prose-th:border-gray-200 dark:prose-th:border-bg-grid-border',
+              'prose-th:bg-gray-50 dark:prose-th:bg-slate-800 prose-th:px-2 prose-th:py-1',
+              'prose-th:text-left prose-th:font-semibold',
+              'prose-td:border prose-td:border-gray-200 dark:prose-td:border-bg-grid-border',
+              'prose-td:px-2 prose-td:py-1 prose-td:align-top',
+            )}
+          >
+            <Markdown skipHtml remarkPlugins={[remarkGfm]}>
+              {data.answer}
+            </Markdown>
           </div>
           {data.context ? (
             <details className="mt-4">
               <summary className="text-p6 text-gray-500 cursor-pointer">
                 Graph context used
               </summary>
-              <pre className="text-p6 font-mono text-gray-400 whitespace-pre-wrap mt-2">
+              <pre className="text-p6 font-mono text-gray-500 dark:text-gray-400 whitespace-pre-wrap mt-2">
                 {data.context}
               </pre>
             </details>

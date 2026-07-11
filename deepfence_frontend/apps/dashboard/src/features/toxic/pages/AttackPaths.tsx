@@ -15,7 +15,7 @@ function fetchPaths(): Promise<Resp> {
 }
 
 const NODE_STYLE: Record<string, string> = {
-  internet: 'border-gray-500 text-gray-300',
+  internet: 'border-gray-500 text-gray-500 dark:text-gray-300',
   asset: 'border-orange-400 text-orange-300',
   identity: 'border-blue-400 text-blue-300',
   vuln: 'border-red-500 text-red-400',
@@ -33,7 +33,7 @@ const AttackPaths = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Attack Paths</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         The exploitable chains an attacker would traverse — internet, exposed resources,
         over-privileged identities and vulnerabilities to your crown-jewel data.
       </p>
@@ -55,7 +55,7 @@ const AttackPaths = () => {
           </div>
 
           {data.paths.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No attack paths detected. ✓
             </div>
           ) : (
@@ -93,7 +93,7 @@ const AttackPaths = () => {
                         <div
                           className={
                             'rounded-md border px-3 py-2 bg-bg-page ' +
-                            (NODE_STYLE[n.type] ?? 'border-bg-grid-border text-gray-300')
+                            (NODE_STYLE[n.type] ?? 'border-bg-grid-border text-gray-500 dark:text-gray-300')
                           }
                         >
                           <div className="text-p5 font-mono">{n.label}</div>

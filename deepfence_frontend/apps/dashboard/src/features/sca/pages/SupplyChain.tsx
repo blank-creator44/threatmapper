@@ -55,7 +55,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const SupplyChain = () => {
@@ -74,7 +74,7 @@ const SupplyChain = () => {
           </button>
         ) : null}
       </div>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Open-source dependency risk and Software Bill of Materials. Vulnerable components are
         ranked by unified risk; export a CycloneDX SBOM for your records.
       </p>
@@ -100,14 +100,14 @@ const SupplyChain = () => {
           </div>
 
           {data.components.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No dependencies inventoried yet. Run a vulnerability scan on a host, container
               image or registry — components + their CVEs populate here and become exportable
               as an SBOM.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Component</th>
                   <th className="py-2 pr-4">Version</th>
@@ -121,7 +121,7 @@ const SupplyChain = () => {
                 {data.components.map((c, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 font-mono text-p5 text-text-input-value">{c.package}</td>
-                    <td className="py-2 pr-4 font-mono text-p5 text-gray-400">{c.version || '—'}</td>
+                    <td className="py-2 pr-4 font-mono text-p5 text-gray-500 dark:text-gray-400">{c.version || '—'}</td>
                     <td className="py-2 pr-4 text-orange-400">{c.vuln_count}</td>
                     <td className={'py-2 pr-4 ' + sevColor(c.max_severity)}>
                       {c.max_severity || '—'}

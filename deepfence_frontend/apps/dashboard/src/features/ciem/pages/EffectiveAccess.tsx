@@ -27,7 +27,7 @@ function levelColor(l: string): string {
   if (l.includes('admin')) return 'text-red-500';
   if (l.includes('Lateral')) return 'text-orange-400';
   if (l.includes('Toxic')) return 'text-red-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const EffectiveAccess = () => {
@@ -39,7 +39,7 @@ const EffectiveAccess = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Effective Access</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Each identity's real blast radius — computed by following assume-role trust chains,
         not just its directly-attached permissions.
       </p>
@@ -63,12 +63,12 @@ const EffectiveAccess = () => {
           </div>
 
           {data.identities.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No cloud identities found. Run the CIEM collector to populate identity data.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Identity</th>
                   <th className="py-2 pr-4">Type</th>
@@ -95,7 +95,7 @@ const EffectiveAccess = () => {
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-2 pr-4 text-gray-400">{i.type}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{i.type}</td>
                     <td className={'py-2 pr-4 ' + levelColor(i.access_level)}>
                       {i.access_level}
                       {i.reachable.length ? (

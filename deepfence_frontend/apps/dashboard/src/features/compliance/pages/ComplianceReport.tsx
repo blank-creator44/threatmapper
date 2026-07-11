@@ -94,7 +94,7 @@ const ComplianceReport = () => {
           </button>
         ) : null}
       </div>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Compliance posture by framework, from your latest posture findings.
       </p>
 
@@ -114,7 +114,7 @@ const ComplianceReport = () => {
                 <div className={'text-h2 my-1 ' + pctColor(b.compliance_percent)}>
                   {b.compliance_percent.toFixed(1)}%
                 </div>
-                <div className="text-p7 text-gray-400">
+                <div className="text-p7 text-gray-500 dark:text-gray-400">
                   {b.passed} passed · {b.failed} failed
                 </div>
               </div>
@@ -123,10 +123,10 @@ const ComplianceReport = () => {
 
           <h2 className="text-h5 mb-2">
             Top Failing Controls{' '}
-            <span className="text-p6 text-gray-400">— across all frameworks</span>
+            <span className="text-p6 text-gray-500 dark:text-gray-400">— across all frameworks</span>
           </h2>
           <table className="w-full text-left text-p4">
-            <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+            <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
               <tr>
                 <th className="py-2 pr-4">Control</th>
                 <th className="py-2 pr-4">Service</th>
@@ -139,8 +139,8 @@ const ComplianceReport = () => {
               {data.top_failing_controls.map((c, i) => (
                 <tr key={i} className="border-b border-bg-grid-border/40">
                   <td className="py-2 pr-4">{c.control}</td>
-                  <td className="py-2 pr-4 text-gray-400 uppercase">{c.service || '—'}</td>
-                  <td className="py-2 pr-4 text-gray-400">{c.severity || '—'}</td>
+                  <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 uppercase">{c.service || '—'}</td>
+                  <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{c.severity || '—'}</td>
                   <td className="py-2 pr-4 text-orange-400">{c.failed}</td>
                   <td className="py-2 pr-4">
                     <PromoteToRemediationButton

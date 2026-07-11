@@ -34,7 +34,7 @@ function riskColor(score: number): string {
   if (score >= 50) return 'text-red-500';
   if (score >= 25) return 'text-orange-400';
   if (score > 0) return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 function Badge({ on, label }: { on: boolean; label: string }) {
@@ -42,7 +42,7 @@ function Badge({ on, label }: { on: boolean; label: string }) {
     <span
       className={
         'inline-block px-2 py-0.5 rounded text-xs ' +
-        (on ? 'bg-red-900/50 text-red-300' : 'bg-gray-700/40 text-gray-400')
+        (on ? 'bg-red-900/50 text-red-300' : 'bg-gray-700/40 text-gray-500 dark:text-gray-400')
       }
     >
       {on ? label : '—'}
@@ -59,7 +59,7 @@ const CIEMView = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Identities (CIEM)</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Cloud IAM identities ranked by privilege &amp; toxicity. Powered by the CIEM
         collector.
       </p>
@@ -75,21 +75,21 @@ const CIEMView = () => {
         <>
           <div className="flex gap-4 mb-6">
             <div className="rounded-lg bg-bg-card px-5 py-3 min-w-[120px]">
-              <div className="text-p7 text-gray-400">Identities</div>
+              <div className="text-p7 text-gray-500 dark:text-gray-400">Identities</div>
               <div className="text-h2">{data.total}</div>
             </div>
             <div className="rounded-lg bg-bg-card px-5 py-3 min-w-[120px]">
-              <div className="text-p7 text-gray-400">Toxic</div>
+              <div className="text-p7 text-gray-500 dark:text-gray-400">Toxic</div>
               <div className="text-h2 text-red-500">{data.toxic}</div>
             </div>
             <div className="rounded-lg bg-bg-card px-5 py-3 min-w-[120px]">
-              <div className="text-p7 text-gray-400">Admin</div>
+              <div className="text-p7 text-gray-500 dark:text-gray-400">Admin</div>
               <div className="text-h2 text-orange-400">{data.admin}</div>
             </div>
           </div>
 
           <table className="w-full text-left text-p4">
-            <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+            <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
               <tr>
                 <th className="py-2 pr-4">Risk</th>
                 <th className="py-2 pr-4">Name</th>
@@ -126,13 +126,13 @@ const CIEMView = () => {
                   <td className="py-2 pr-4">
                     <Badge on={i.directly_attached} label="direct" />
                   </td>
-                  <td className="py-2 pr-4 text-p6 text-gray-400 break-all">{i.arn}</td>
+                  <td className="py-2 pr-4 text-p6 text-gray-500 dark:text-gray-400 break-all">{i.arn}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {data.identities.length === 0 ? (
-            <div className="text-p3 text-gray-400 mt-4">
+            <div className="text-p3 text-gray-500 dark:text-gray-400 mt-4">
               No identities yet. Run the CIEM collector against a connected cloud account.
             </div>
           ) : null}

@@ -81,7 +81,7 @@ const ThreatIntelView = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Threat Intel</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Self-hosted threat-intel feeds and live indicators of compromise.
       </p>
 
@@ -91,7 +91,7 @@ const ThreatIntelView = () => {
       ) : null}
 
       {data && !data.configured ? (
-        <div className="text-p3 text-gray-400">
+        <div className="text-p3 text-gray-500 dark:text-gray-400">
           No threat-intel feed configured. Set <code>DEEPFENCE_EXPLOIT_INTEL_LISTING_URL</code>.
         </div>
       ) : null}
@@ -106,7 +106,7 @@ const ThreatIntelView = () => {
                   {f.type.replace('-', ' ')}
                 </div>
                 <div className="text-h2 my-1">{f.count.toLocaleString()}</div>
-                <div className="text-p7 text-gray-400">{f.source}</div>
+                <div className="text-p7 text-gray-500 dark:text-gray-400">{f.source}</div>
                 <div className="text-p7 text-gray-500 mt-1">Updated {fmtBuilt(f.built)}</div>
               </div>
             ))}
@@ -122,7 +122,7 @@ const ThreatIntelView = () => {
                   'px-4 py-2 text-p4 border-b-2 -mb-px ' +
                   (tab === t.key
                     ? 'border-accent-accent text-text-input-value'
-                    : 'border-transparent text-gray-400 hover:text-gray-200')
+                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-200')
                 }
               >
                 {t.label}{' '}
@@ -132,7 +132,7 @@ const ThreatIntelView = () => {
           </div>
 
           {/* pagination header */}
-          <div className="flex items-center justify-between mb-2 text-p6 text-gray-400">
+          <div className="flex items-center justify-between mb-2 text-p6 text-gray-500 dark:text-gray-400">
             <span>
               {total === 0
                 ? 'No entries'
@@ -162,7 +162,7 @@ const ThreatIntelView = () => {
           {/* tab tables */}
           {tab === 'exploit' ? (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">CVE</th>
                   <th className="py-2 pr-4">EPSS</th>
@@ -193,7 +193,7 @@ const ThreatIntelView = () => {
 
           {tab === 'recent' ? (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">CVE</th>
                   <th className="py-2 pr-4">State</th>
@@ -206,10 +206,10 @@ const ThreatIntelView = () => {
                   <tr key={c.cve} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 font-mono whitespace-nowrap">{c.cve}</td>
                     <td className="py-2 pr-4">{c.state}</td>
-                    <td className="py-2 pr-4 text-gray-400 whitespace-nowrap">
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {fmtBuilt(c.date_updated)}
                     </td>
-                    <td className="py-2 pr-4 text-gray-300">{c.title || c.description || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-300">{c.title || c.description || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -218,7 +218,7 @@ const ThreatIntelView = () => {
 
           {tab === 'malware' ? (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Type</th>
                   <th className="py-2 pr-4">Indicator</th>
@@ -230,11 +230,11 @@ const ThreatIntelView = () => {
               <tbody>
                 {(pageRows as IOC[]).map((i, idx) => (
                   <tr key={idx} className="border-b border-bg-grid-border/40">
-                    <td className="py-2 pr-4 text-gray-400">{i.type}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{i.type}</td>
                     <td className="py-2 pr-4 break-all">{i.value}</td>
                     <td className="py-2 pr-4 text-status-warning">{i.malware || '—'}</td>
                     <td className="py-2 pr-4">{i.confidence ? `${i.confidence}%` : '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{i.source}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{i.source}</td>
                   </tr>
                 ))}
               </tbody>

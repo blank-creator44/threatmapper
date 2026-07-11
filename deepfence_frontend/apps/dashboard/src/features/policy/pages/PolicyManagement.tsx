@@ -34,7 +34,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const PolicyManagement = () => {
@@ -59,14 +59,14 @@ const PolicyManagement = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Policy Management</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Define and enforce security policies across your environment. Built-in policies ship
         enabled; add your own custom policies below.
       </p>
 
       <div className="rounded-lg bg-bg-card p-4 mb-7 flex flex-wrap gap-3 items-end">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Policy name</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Policy name</div>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -75,7 +75,7 @@ const PolicyManagement = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Category</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Category</div>
           <input
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -84,7 +84,7 @@ const PolicyManagement = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Severity</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Severity</div>
           <select
             value={severity}
             onChange={(e) => setSeverity(e.target.value)}
@@ -111,7 +111,7 @@ const PolicyManagement = () => {
 
       {data ? (
         <table className="w-full text-left text-p4">
-          <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+          <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
             <tr>
               <th className="py-2 pr-4">Policy</th>
               <th className="py-2 pr-4">Category</th>
@@ -134,7 +134,7 @@ const PolicyManagement = () => {
                   </div>
                   <div className="text-p6 text-gray-500 mt-0.5 max-w-[520px]">{p.description}</div>
                 </td>
-                <td className="py-2 pr-4 text-gray-400">{p.category || '—'}</td>
+                <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{p.category || '—'}</td>
                 <td className={'py-2 pr-4 ' + sevColor(p.severity)}>{p.severity}</td>
                 <td className="py-2 pr-4">
                   <button
@@ -143,7 +143,7 @@ const PolicyManagement = () => {
                       'text-p5 px-2 py-0.5 rounded ' +
                       (p.enabled
                         ? 'bg-status-success/15 text-status-success'
-                        : 'bg-gray-500/15 text-gray-400')
+                        : 'bg-gray-500/15 text-gray-500 dark:text-gray-400')
                     }
                   >
                     {p.enabled ? 'Enabled' : 'Disabled'}

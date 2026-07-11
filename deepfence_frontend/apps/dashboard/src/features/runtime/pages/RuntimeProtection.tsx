@@ -57,12 +57,12 @@ const RuntimeProtection = () => {
         <button
           onClick={() => sim.mutate()}
           disabled={sim.isLoading}
-          className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-300 disabled:opacity-40"
+          className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-500 dark:text-gray-300 disabled:opacity-40"
         >
           {sim.isLoading ? 'Simulating…' : 'Simulate runtime activity'}
         </button>
       </div>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Real-time detection &amp; response over runtime telemetry (process, network, file events).
         Network activity is correlated against the malware-IOC feed for C2 detection.
       </p>
@@ -88,13 +88,13 @@ const RuntimeProtection = () => {
           </div>
 
           {data.alerts.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No runtime alerts. Connect a runtime sensor (or click “Simulate runtime activity”
               to see the detection engine in action).
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Severity</th>
                   <th className="py-2 pr-4">Detection</th>
@@ -114,7 +114,7 @@ const RuntimeProtection = () => {
                       <div className="text-text-input-value">{a.title}</div>
                       <div className="font-mono text-p6 text-gray-500 mt-0.5">{a.detail}</div>
                     </td>
-                    <td className="py-2 pr-4 text-gray-400">{a.technique}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{a.technique}</td>
                     <td className="py-2 pr-4 font-mono text-p5">{a.host}</td>
                     <td className="py-2 pr-4">
                       <select

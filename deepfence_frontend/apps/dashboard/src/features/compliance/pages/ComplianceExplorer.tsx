@@ -49,13 +49,13 @@ const ComplianceExplorer = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Compliance Explorer</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Drill into every posture control by framework and status, down to the affected resources.
       </p>
 
       <div className="flex flex-wrap gap-3 items-end mb-6">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Framework</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Framework</div>
           <select
             value={framework}
             onChange={(e) => setFramework(e.target.value)}
@@ -70,7 +70,7 @@ const ComplianceExplorer = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Status</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Status</div>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -88,14 +88,14 @@ const ComplianceExplorer = () => {
 
       {data ? (
         data.controls.length === 0 ? (
-          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
             No controls match this filter.
           </div>
         ) : (
           <>
-            <div className="text-p5 text-gray-400 mb-3">{data.controls.length} controls</div>
+            <div className="text-p5 text-gray-500 dark:text-gray-400 mb-3">{data.controls.length} controls</div>
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Control</th>
                   <th className="py-2 pr-4">Framework</th>
@@ -118,8 +118,8 @@ const ComplianceExplorer = () => {
                         ) : null}
                         {c.control}
                       </td>
-                      <td className="py-2 pr-4 text-gray-400">{fwLabel(c.framework)}</td>
-                      <td className="py-2 pr-4 text-gray-400 uppercase">{c.service || '—'}</td>
+                      <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{fwLabel(c.framework)}</td>
+                      <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 uppercase">{c.service || '—'}</td>
                       <td className="py-2 pr-4 text-red-400">{c.alarm}</td>
                       <td className="py-2 pr-4 text-status-success">{c.ok}</td>
                       <td className="py-2 pr-4" onClick={(e) => e.stopPropagation()}>
@@ -140,12 +140,12 @@ const ComplianceExplorer = () => {
                     {expanded === i && c.resources.length ? (
                       <tr className="border-b border-bg-grid-border/40 bg-bg-page">
                         <td colSpan={6} className="py-2 px-6">
-                          <div className="text-p6 text-gray-400 mb-1">Affected resources (sample):</div>
+                          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Affected resources (sample):</div>
                           <div className="flex flex-wrap gap-2">
                             {c.resources.map((r, j) => (
                               <span
                                 key={j}
-                                className="font-mono text-p6 px-2 py-0.5 rounded bg-bg-card text-gray-300"
+                                className="font-mono text-p6 px-2 py-0.5 rounded bg-bg-card text-gray-500 dark:text-gray-300"
                               >
                                 {r}
                               </span>

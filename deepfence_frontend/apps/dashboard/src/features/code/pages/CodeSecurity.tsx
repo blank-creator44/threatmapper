@@ -41,7 +41,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const CodeSecurity = () => {
@@ -53,7 +53,7 @@ const CodeSecurity = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Code Security (SAST)</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Static analysis for source code — paste a file or a pull-request diff to catch
         secrets, injection, weak crypto and insecure config before it ships.
       </p>
@@ -68,11 +68,11 @@ const CodeSecurity = () => {
         </button>
         <button
           onClick={() => setContent(SAMPLE)}
-          className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-300"
+          className="px-3 py-1.5 rounded border border-bg-grid-border text-p5 text-gray-500 dark:text-gray-300"
         >
           Load sample
         </button>
-        <label className="flex items-center gap-2 text-p5 text-gray-300">
+        <label className="flex items-center gap-2 text-p5 text-gray-500 dark:text-gray-300">
           <input
             type="checkbox"
             checked={diffOnly}
@@ -104,19 +104,19 @@ const CodeSecurity = () => {
               ['Low', data.low, ''],
             ].map(([label, val, tone]) => (
               <div key={label as string} className="rounded-lg bg-bg-card px-4 py-3 min-w-[110px]">
-                <div className="text-p6 text-gray-400">{label}</div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400">{label}</div>
                 <div className={'text-h3 ' + (tone as string)}>{val}</div>
               </div>
             ))}
           </div>
 
           {data.findings.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4">
               No code security issues found. ✓
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Rule</th>
                   <th className="py-2 pr-4">Severity</th>
@@ -128,13 +128,13 @@ const CodeSecurity = () => {
               <tbody>
                 {data.findings.map((f, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40 align-top">
-                    <td className="py-2 pr-4 font-mono text-p6 text-gray-400">{f.rule_id}</td>
+                    <td className="py-2 pr-4 font-mono text-p6 text-gray-500 dark:text-gray-400">{f.rule_id}</td>
                     <td className={'py-2 pr-4 ' + sevColor(f.severity)}>{f.severity}</td>
                     <td className="py-2 pr-4 font-mono">{f.line}</td>
                     <td className="py-2 pr-4">
                       <div className="text-text-input-value">{f.title}</div>
                       <div className="font-mono text-p6 text-gray-500 mt-0.5">{f.snippet}</div>
-                      <div className="text-p6 text-gray-400 mt-0.5">→ {f.remediation}</div>
+                      <div className="text-p6 text-gray-500 dark:text-gray-400 mt-0.5">→ {f.remediation}</div>
                     </td>
                     <td className="py-2 pr-4">
                       <PromoteToRemediationButton

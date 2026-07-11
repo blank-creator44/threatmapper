@@ -31,7 +31,7 @@ function sevColor(s: string): string {
   if (s === 'critical') return 'text-red-500';
   if (s === 'high') return 'text-orange-400';
   if (s === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 function sourceColor(s: string): string {
   switch (s) {
@@ -59,7 +59,7 @@ const Issues = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Issues</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Every finding across posture, exposure, threats, vulnerabilities and runtime — unified
         and prioritized in one place.
       </p>
@@ -89,7 +89,7 @@ const Issues = () => {
                     'px-3 py-1.5 rounded text-p5 capitalize border ' +
                     (filter === f
                       ? 'border-accent-accent text-text-input-value'
-                      : 'border-bg-grid-border text-gray-400')
+                      : 'border-bg-grid-border text-gray-500 dark:text-gray-400')
                   }
                 >
                   {f} <span className="font-mono">{count}</span>
@@ -99,12 +99,12 @@ const Issues = () => {
           </div>
 
           {shown.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No issues for this filter. ✓
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Source</th>
                   <th className="py-2 pr-4">Severity</th>
@@ -124,7 +124,7 @@ const Issues = () => {
                       {i.severity}
                     </td>
                     <td className="py-2 pr-4 text-text-input-value">{i.title}</td>
-                    <td className="py-2 pr-4 font-mono text-p6 text-gray-400 max-w-[240px] truncate">
+                    <td className="py-2 pr-4 font-mono text-p6 text-gray-500 dark:text-gray-400 max-w-[240px] truncate">
                       {i.entity || '—'}
                     </td>
                     <td className={'py-2 pr-4 font-mono ' + sevColor(i.severity)}>{i.risk_score}</td>

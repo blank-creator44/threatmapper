@@ -33,7 +33,7 @@ const AttackCoverage = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">ATT&CK Coverage</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Which MITRE ATT&CK techniques Kyro9 detects, mapped to the capability that covers each.
         Green = covered; live runtime detections are badged.
       </p>
@@ -58,7 +58,7 @@ const AttackCoverage = () => {
           <div className="flex gap-3 overflow-x-auto pb-3">
             {data.tactics.map((t, i) => (
               <div key={i} className="min-w-[200px] flex-1">
-                <div className="text-p6 text-gray-400 font-mono uppercase mb-2 h-10">
+                <div className="text-p6 text-gray-500 dark:text-gray-400 font-mono uppercase mb-2 h-10">
                   {t.tactic}
                 </div>
                 <div className="flex flex-col gap-2">
@@ -73,7 +73,7 @@ const AttackCoverage = () => {
                       }
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-p6 text-gray-400">{tech.id}</span>
+                        <span className="font-mono text-p6 text-gray-500 dark:text-gray-400">{tech.id}</span>
                         {tech.active > 0 ? (
                           <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-400">
                             {tech.active} live

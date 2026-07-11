@@ -52,14 +52,14 @@ const CIGate = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">CI/CD Security Gate</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Evaluate a repository or pull request against your enabled security policies. Wire the
         endpoint into CI to block risky merges before they reach production.
       </p>
 
       <div className="rounded-lg bg-bg-card p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Provider</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Provider</div>
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
@@ -70,7 +70,7 @@ const CIGate = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Repository (owner/name)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Repository (owner/name)</div>
           <input
             value={repo}
             onChange={(e) => setRepo(e.target.value)}
@@ -79,7 +79,7 @@ const CIGate = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Ref</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Ref</div>
           <input
             value={ref}
             onChange={(e) => setRef(e.target.value)}
@@ -87,7 +87,7 @@ const CIGate = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Token (optional)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Token (optional)</div>
           <input
             type="password"
             value={token}
@@ -121,7 +121,7 @@ const CIGate = () => {
               <div className="text-p3 text-text-input-value">
                 Gate score {data.score}/100 · blocks on {data.fail_on}+
               </div>
-              <div className="text-p5 text-gray-400 mt-0.5">
+              <div className="text-p5 text-gray-500 dark:text-gray-400 mt-0.5">
                 {data.files_scanned} files · {data.critical} critical · {data.high} high ·{' '}
                 {data.medium} medium
                 {data.note ? ` · ${data.note}` : ''}
@@ -133,7 +133,7 @@ const CIGate = () => {
             <>
               <h2 className="text-h5 mb-2 text-red-400">Blocking findings</h2>
               <table className="w-full text-left text-p4 mb-6">
-                <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                   <tr>
                     <th className="py-2 pr-4">File</th>
                     <th className="py-2 pr-4">Line</th>
@@ -158,7 +158,7 @@ const CIGate = () => {
       ) : null}
 
       <h2 className="text-h5 mb-2">CI integration</h2>
-      <pre className="bg-bg-card border border-bg-grid-border rounded p-4 text-p6 font-mono text-gray-300 overflow-x-auto">
+      <pre className="bg-bg-card border border-bg-grid-border rounded p-4 text-p6 font-mono text-gray-500 dark:text-gray-300 overflow-x-auto">
         {ciSnippet(repo)}
       </pre>
     </div>

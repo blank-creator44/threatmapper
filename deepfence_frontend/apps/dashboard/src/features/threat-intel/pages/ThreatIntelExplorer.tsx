@@ -70,7 +70,7 @@ const ThreatIntelExplorer = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Threat Intel Explorer</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Search and filter the self-hosted threat-intel feeds — actively-exploited CVEs
         (CISA/VulnCheck KEV, EPSS, ransomware) and live malware indicators.
       </p>
@@ -80,7 +80,7 @@ const ThreatIntelExplorer = () => {
 
       {data ? (
         !data.configured ? (
-          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
             Threat-intel feed not configured (DEEPFENCE_EXPLOIT_INTEL_LISTING_URL).
           </div>
         ) : (
@@ -95,7 +95,7 @@ const ThreatIntelExplorer = () => {
                   'px-3 py-1.5 rounded text-p5 border ' +
                   (tab === 'cve'
                     ? 'border-accent-accent text-text-input-value'
-                    : 'border-bg-grid-border text-gray-400')
+                    : 'border-bg-grid-border text-gray-500 dark:text-gray-400')
                 }
               >
                 Exploited CVEs <span className="font-mono">{cves.length}</span>
@@ -109,7 +109,7 @@ const ThreatIntelExplorer = () => {
                   'px-3 py-1.5 rounded text-p5 border ' +
                   (tab === 'ioc'
                     ? 'border-accent-accent text-text-input-value'
-                    : 'border-bg-grid-border text-gray-400')
+                    : 'border-bg-grid-border text-gray-500 dark:text-gray-400')
                 }
               >
                 Malware IOCs <span className="font-mono">{iocs.length}</span>
@@ -128,7 +128,7 @@ const ThreatIntelExplorer = () => {
               />
               {tab === 'cve' ? (
                 <>
-                  <label className="flex items-center gap-2 text-p5 text-gray-300">
+                  <label className="flex items-center gap-2 text-p5 text-gray-500 dark:text-gray-300">
                     <input
                       type="checkbox"
                       checked={kevOnly}
@@ -139,7 +139,7 @@ const ThreatIntelExplorer = () => {
                     />
                     KEV only
                   </label>
-                  <label className="flex items-center gap-2 text-p5 text-gray-300">
+                  <label className="flex items-center gap-2 text-p5 text-gray-500 dark:text-gray-300">
                     <input
                       type="checkbox"
                       checked={ransomOnly}
@@ -159,7 +159,7 @@ const ThreatIntelExplorer = () => {
 
             {tab === 'cve' ? (
               <table className="w-full text-left text-p4">
-                <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                   <tr>
                     <th className="py-2 pr-4">CVE</th>
                     <th className="py-2 pr-4">EPSS</th>
@@ -191,7 +191,7 @@ const ThreatIntelExplorer = () => {
               </table>
             ) : (
               <table className="w-full text-left text-p4">
-                <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                   <tr>
                     <th className="py-2 pr-4">Indicator</th>
                     <th className="py-2 pr-4">Type</th>
@@ -203,7 +203,7 @@ const ThreatIntelExplorer = () => {
                   {(pageRows as IOC[]).map((io, i) => (
                     <tr key={i} className="border-b border-bg-grid-border/40">
                       <td className="py-2 pr-4 font-mono text-p5 text-text-input-value">{io.value}</td>
-                      <td className="py-2 pr-4 text-gray-400 font-mono text-p6">{io.type}</td>
+                      <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 font-mono text-p6">{io.type}</td>
                       <td className="py-2 pr-4 text-orange-400">{io.malware || '—'}</td>
                       <td className="py-2 pr-4 font-mono">{io.confidence ? `${io.confidence}%` : '—'}</td>
                     </tr>
@@ -220,7 +220,7 @@ const ThreatIntelExplorer = () => {
               >
                 Prev
               </button>
-              <span className="text-gray-400">
+              <span className="text-gray-500 dark:text-gray-400">
                 Page {page + 1} / {totalPages}
               </span>
               <button

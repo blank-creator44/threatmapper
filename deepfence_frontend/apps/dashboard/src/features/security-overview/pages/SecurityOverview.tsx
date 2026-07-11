@@ -75,7 +75,7 @@ function Card({
 }) {
   return (
     <div className="rounded-lg bg-bg-card px-5 py-4 min-w-[180px]">
-      <div className="text-p7 text-gray-400">{label}</div>
+      <div className="text-p7 text-gray-500 dark:text-gray-400">{label}</div>
       <div className={'text-h2 my-1 ' + (tone ?? '')}>{value}</div>
       {sub ? <div className="text-p7 text-gray-500">{sub}</div> : null}
     </div>
@@ -86,7 +86,7 @@ function riskColor(s: number): string {
   if (s >= 50) return 'text-red-500';
   if (s >= 25) return 'text-orange-400';
   if (s > 0) return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const SecurityOverview = () => {
@@ -98,7 +98,7 @@ const SecurityOverview = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Security Overview</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Prioritized risk across posture, identities, and cloud inventory.
       </p>
 
@@ -110,7 +110,7 @@ const SecurityOverview = () => {
             className="rounded-lg bg-bg-card border border-transparent hover:border-accent-accent px-4 py-3 transition-colors"
           >
             <div className="text-p4 text-text-input-value">{m.title}</div>
-            <div className="text-p7 text-gray-400 mt-0.5">{m.desc}</div>
+            <div className="text-p7 text-gray-500 dark:text-gray-400 mt-0.5">{m.desc}</div>
           </Link>
         ))}
       </div>
@@ -136,7 +136,7 @@ const SecurityOverview = () => {
               <div className="text-p3 text-text-input-value">
                 Security posture score: <span className="font-bold">{data.security_score}/100</span>
               </div>
-              <div className="text-p5 text-gray-400 mt-1">
+              <div className="text-p5 text-gray-500 dark:text-gray-400 mt-1">
                 {data.exposed_assets} exposed · {data.ioc_matches} IOC hits ·{' '}
                 {data.identities_toxic} toxic identities · {data.posture_alarm.toLocaleString()}{' '}
                 failing controls · {data.remediation_open} open remediations
@@ -190,7 +190,7 @@ const SecurityOverview = () => {
               <h2 className="text-h5 mb-2">Top Posture Findings</h2>
               {data.top_findings.length ? (
                 <table className="w-full text-left text-p4">
-                  <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                  <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                     <tr>
                       <th className="py-2 pr-4">Finding</th>
                       <th className="py-2 pr-4">Service</th>
@@ -202,15 +202,15 @@ const SecurityOverview = () => {
                     {data.top_findings.map((f, i) => (
                       <tr key={i} className="border-b border-bg-grid-border/40">
                         <td className="py-2 pr-4">{f.control}</td>
-                        <td className="py-2 pr-4 text-gray-400 uppercase">{f.service || '—'}</td>
-                        <td className="py-2 pr-4 text-gray-400">{f.severity || '—'}</td>
+                        <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 uppercase">{f.service || '—'}</td>
+                        <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{f.severity || '—'}</td>
                         <td className="py-2 pr-4 text-orange-400">{f.count}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <div className="text-p4 text-gray-400">No posture findings.</div>
+                <div className="text-p4 text-gray-500 dark:text-gray-400">No posture findings.</div>
               )}
             </div>
 
@@ -218,7 +218,7 @@ const SecurityOverview = () => {
               <h2 className="text-h5 mb-2">Riskiest Identities (CIEM)</h2>
               {data.top_identities.length ? (
                 <table className="w-full text-left text-p4">
-                  <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+                  <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                     <tr>
                       <th className="py-2 pr-4">Risk</th>
                       <th className="py-2 pr-4">Name</th>
@@ -233,7 +233,7 @@ const SecurityOverview = () => {
                           {i.risk_score}
                         </td>
                         <td className="py-2 pr-4">{i.name}</td>
-                        <td className="py-2 pr-4 text-gray-400">{i.type}</td>
+                        <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{i.type}</td>
                         <td className="py-2 pr-4">
                           {i.is_admin ? (
                             <span className="text-red-500 mr-2">admin</span>
@@ -248,7 +248,7 @@ const SecurityOverview = () => {
                   </tbody>
                 </table>
               ) : (
-                <div className="text-p4 text-gray-400">No identities.</div>
+                <div className="text-p4 text-gray-500 dark:text-gray-400">No identities.</div>
               )}
             </div>
           </div>

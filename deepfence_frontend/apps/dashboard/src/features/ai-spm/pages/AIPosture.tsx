@@ -33,7 +33,7 @@ const AIPosture = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">AI Security Posture (AI-SPM)</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Managed AI/ML services discovered in your cloud estate, plus an AI-BOM of AI/ML
         libraries detected in your workloads — with a shadow-AI signal.
       </p>
@@ -53,16 +53,16 @@ const AIPosture = () => {
 
           <h2 className="text-h5 mb-2">
             Managed AI Services{' '}
-            <span className="text-p6 text-gray-400">— discovered in cloud inventory</span>
+            <span className="text-p6 text-gray-500 dark:text-gray-400">— discovered in cloud inventory</span>
           </h2>
           {data.ai_services.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4 mb-8">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4 mb-8">
               No managed AI/ML services (SageMaker, Bedrock, Vertex AI, etc.) found in the
               connected cloud accounts.
             </div>
           ) : (
             <table className="w-full text-left text-p4 mb-8">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Service</th>
                   <th className="py-2 pr-4">Type</th>
@@ -74,9 +74,9 @@ const AIPosture = () => {
                 {data.ai_services.map((s, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 text-text-input-value">{s.name}</td>
-                    <td className="py-2 pr-4 font-mono text-p5 text-gray-400">{s.type}</td>
-                    <td className="py-2 pr-4 text-gray-400">{s.account || '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{s.region || '—'}</td>
+                    <td className="py-2 pr-4 font-mono text-p5 text-gray-500 dark:text-gray-400">{s.type}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{s.account || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{s.region || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -85,18 +85,18 @@ const AIPosture = () => {
 
           <h2 className="text-h5 mb-2">
             AI-BOM{' '}
-            <span className="text-p6 text-gray-400">
+            <span className="text-p6 text-gray-500 dark:text-gray-400">
               — AI/ML libraries detected in workloads {data.shadow_ai > 0 ? '· ⚠ shadow AI' : ''}
             </span>
           </h2>
           {data.ai_components.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4">
               No AI/ML libraries (openai, anthropic, langchain, tensorflow, pytorch, …) detected
               yet. Run a vulnerability scan on hosts/images — AI dependencies are inventoried here.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Library</th>
                   <th className="py-2 pr-4">Known CVEs</th>

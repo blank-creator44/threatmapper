@@ -69,14 +69,14 @@ const BusinessRisk = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Business Risk</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Tag assets with business value and translate technical exposure into board-ready
         financial risk — so you can say “$X at risk,” not just “high severity.”
       </p>
 
       <div className="rounded-lg bg-bg-card p-4 mb-7 flex flex-wrap gap-3 items-end">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Asset</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Asset</div>
           <select
             value={assetId}
             onChange={(e) => setAssetId(e.target.value)}
@@ -91,7 +91,7 @@ const BusinessRisk = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Business value ($)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Business value ($)</div>
           <input
             type="number"
             value={value}
@@ -100,7 +100,7 @@ const BusinessRisk = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Sensitivity</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Sensitivity</div>
           <select
             value={sens}
             onChange={(e) => setSens(e.target.value)}
@@ -112,7 +112,7 @@ const BusinessRisk = () => {
             <option value="restricted">Restricted (PII/PHI)</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-p5 text-gray-300">
+        <label className="flex items-center gap-2 text-p5 text-gray-500 dark:text-gray-300">
           <input type="checkbox" checked={crown} onChange={(e) => setCrown(e.target.checked)} />
           Crown jewel
         </label>
@@ -143,12 +143,12 @@ const BusinessRisk = () => {
           </div>
 
           {data.items.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No assets tagged yet. Tag your crown-jewel assets above to quantify business risk.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Asset</th>
                   <th className="py-2 pr-4">Sensitivity</th>
@@ -172,11 +172,11 @@ const BusinessRisk = () => {
                           </span>
                         ) : null}
                       </td>
-                      <td className="py-2 pr-4 text-gray-400">{it.data_sensitivity || '—'}</td>
+                      <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{it.data_sensitivity || '—'}</td>
                       <td className="py-2 pr-4 font-mono">{money(it.business_value)}</td>
                       <td className="py-2 pr-4 font-mono">{(it.risk_factor * 100).toFixed(0)}%</td>
                       <td className="py-2 pr-4 font-mono text-red-400">{money(it.at_risk)}</td>
-                      <td className="py-2 pr-4 text-gray-400 text-p6">{it.reason}</td>
+                      <td className="py-2 pr-4 text-gray-500 dark:text-gray-400 text-p6">{it.reason}</td>
                     </tr>
                   ))}
               </tbody>

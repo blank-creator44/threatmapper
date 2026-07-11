@@ -77,7 +77,7 @@ const ExposureManagement = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Exposure Management</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Your most critical exposures, ranked — internet-facing assets and exploitable,
         reachable vulnerabilities prioritized by unified risk.
       </p>
@@ -98,15 +98,15 @@ const ExposureManagement = () => {
 
           <h2 className="text-h5 mb-2">
             Internet-Exposed Assets{' '}
-            <span className="text-p6 text-gray-400">— network exposure</span>
+            <span className="text-p6 text-gray-500 dark:text-gray-400">— network exposure</span>
           </h2>
           {data.exposed_assets.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4 mb-8">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4 mb-8">
               No internet-facing assets found.
             </div>
           ) : (
             <table className="w-full text-left text-p4 mb-8">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Asset</th>
                   <th className="py-2 pr-4">Type</th>
@@ -121,11 +121,11 @@ const ExposureManagement = () => {
                 {data.exposed_assets.map((a, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 text-text-input-value">{a.name}</td>
-                    <td className="py-2 pr-4 text-gray-400">{a.type || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{a.type || '—'}</td>
                     <td className="py-2 pr-4 text-orange-300">{a.exposure || '—'}</td>
                     <td className="py-2 pr-4 font-mono text-p5">{a.public_ip || '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{a.account || '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{a.region || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{a.account || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{a.region || '—'}</td>
                     <td className="py-2 pr-4">
                       {a.ioc_match ? <Pill label="IOC MATCH" tone="red" /> : null}
                     </td>
@@ -137,18 +137,18 @@ const ExposureManagement = () => {
 
           <h2 className="text-h5 mb-2">
             Patch Prioritization{' '}
-            <span className="text-p6 text-gray-400">
+            <span className="text-p6 text-gray-500 dark:text-gray-400">
               — exploitable & reachable vulnerabilities by unified risk
             </span>
           </h2>
           {data.top_vulns.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4">
               No scored vulnerabilities yet. Run a vulnerability scan — findings are
               auto-enriched with EPSS/KEV/ransomware and ranked here.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">CVE</th>
                   <th className="py-2 pr-4">Severity</th>
@@ -163,7 +163,7 @@ const ExposureManagement = () => {
                 {data.top_vulns.map((v, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 font-mono text-p5 text-text-input-value">{v.cve}</td>
-                    <td className="py-2 pr-4 text-gray-400">{v.severity || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{v.severity || '—'}</td>
                     <td className="py-2 pr-4 font-mono">{v.cvss || '—'}</td>
                     <td className="py-2 pr-4 font-mono">
                       {v.epss ? `${(v.epss * 100).toFixed(0)}%` : '—'}

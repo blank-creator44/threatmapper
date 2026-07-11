@@ -30,7 +30,7 @@ function fetchMatches(): Promise<Resp> {
 function confColor(c: number): string {
   if (c >= 75) return 'text-red-500';
   if (c >= 50) return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const IOCMatchesView = () => {
@@ -42,7 +42,7 @@ const IOCMatchesView = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Malware IOC Matches</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Assets observed in your estate that match a live malware indicator of compromise
         from the threat-intel feed.
       </p>
@@ -66,14 +66,14 @@ const IOCMatchesView = () => {
           </div>
 
           {data.match_count === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               {data.configured
                 ? 'No assets currently match a known malware IOC. ✓'
                 : 'Correlation has not run yet — IOC matches appear after the next malware-intel cycle.'}
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Asset</th>
                   <th className="py-2 pr-4">Type</th>
@@ -87,7 +87,7 @@ const IOCMatchesView = () => {
                 {data.matches.map((m, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 text-text-input-value">{m.asset_name}</td>
-                    <td className="py-2 pr-4 text-gray-400">{m.asset_type}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{m.asset_type}</td>
                     <td className="py-2 pr-4 font-mono text-p5">
                       {m.ioc_value}{' '}
                       <span className="text-gray-500">({m.ioc_type})</span>

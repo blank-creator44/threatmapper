@@ -35,7 +35,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const RepositoryScan = () => {
@@ -49,14 +49,14 @@ const RepositoryScan = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Repository Scanning</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Connect a GitHub or GitLab repository — Kyro9 fetches it and runs the IaC + SAST
         engines over its files. Public repos need no token.
       </p>
 
       <div className="rounded-lg bg-bg-card p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Provider</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Provider</div>
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
@@ -67,7 +67,7 @@ const RepositoryScan = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Repository (owner/name)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Repository (owner/name)</div>
           <input
             value={repo}
             onChange={(e) => setRepo(e.target.value)}
@@ -76,7 +76,7 @@ const RepositoryScan = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Ref</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Ref</div>
           <input
             value={ref}
             onChange={(e) => setRef(e.target.value)}
@@ -84,7 +84,7 @@ const RepositoryScan = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Token (optional)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Token (optional)</div>
           <input
             type="password"
             value={token}
@@ -117,7 +117,7 @@ const RepositoryScan = () => {
               ['Files scanned', data.files_scanned, ''],
             ].map(([label, val, tone]) => (
               <div key={label as string} className="rounded-lg bg-bg-card px-4 py-3 min-w-[110px]">
-                <div className="text-p6 text-gray-400">{label}</div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400">{label}</div>
                 <div className={'text-h3 ' + (tone as string)}>{val}</div>
               </div>
             ))}
@@ -125,14 +125,14 @@ const RepositoryScan = () => {
           {data.note ? <div className="text-p6 text-gray-500 mb-4">{data.note}</div> : null}
 
           {data.findings.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4">
               {data.files_scanned > 0
                 ? 'No misconfigurations or code issues found. ✓'
                 : 'No scannable files found (or repo/ref not reachable).'}
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">File</th>
                   <th className="py-2 pr-4">Line</th>
@@ -149,7 +149,7 @@ const RepositoryScan = () => {
                       {f.file}
                     </td>
                     <td className="py-2 pr-4 font-mono">{f.line}</td>
-                    <td className="py-2 pr-4 font-mono text-p6 text-gray-400">{f.rule_id}</td>
+                    <td className="py-2 pr-4 font-mono text-p6 text-gray-500 dark:text-gray-400">{f.rule_id}</td>
                     <td className={'py-2 pr-4 ' + sevColor(f.severity)}>{f.severity}</td>
                     <td className="py-2 pr-4">{f.title}</td>
                     <td className="py-2 pr-4">

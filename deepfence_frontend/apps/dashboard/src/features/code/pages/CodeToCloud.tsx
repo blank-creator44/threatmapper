@@ -38,14 +38,14 @@ const CodeToCloud = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Code-to-Cloud</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Correlate Infrastructure-as-Code with your live cloud inventory — see which deployed
         resources trace back to which Terraform definitions, so findings point to the source.
       </p>
 
       <div className="rounded-lg bg-bg-card p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Provider</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Provider</div>
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
@@ -56,7 +56,7 @@ const CodeToCloud = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Repository (owner/name)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Repository (owner/name)</div>
           <input
             value={repo}
             onChange={(e) => setRepo(e.target.value)}
@@ -65,7 +65,7 @@ const CodeToCloud = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Ref</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Ref</div>
           <input
             value={ref}
             onChange={(e) => setRef(e.target.value)}
@@ -73,7 +73,7 @@ const CodeToCloud = () => {
           />
         </div>
         <div>
-          <div className="text-p6 text-gray-400 mb-1">Token (optional)</div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Token (optional)</div>
           <input
             type="password"
             value={token}
@@ -98,23 +98,23 @@ const CodeToCloud = () => {
         <>
           <div className="flex flex-wrap gap-3 mb-2">
             <div className="rounded-lg bg-bg-card px-4 py-3 min-w-[150px]">
-              <div className="text-p6 text-gray-400">IaC resources</div>
+              <div className="text-p6 text-gray-500 dark:text-gray-400">IaC resources</div>
               <div className="text-h3">{data.iac_resources}</div>
             </div>
             <div className="rounded-lg bg-bg-card px-4 py-3 min-w-[150px]">
-              <div className="text-p6 text-gray-400">Linked to cloud</div>
+              <div className="text-p6 text-gray-500 dark:text-gray-400">Linked to cloud</div>
               <div className="text-h3 text-status-success">{data.linked}</div>
             </div>
           </div>
           {data.note ? <div className="text-p6 text-gray-500 mb-4">{data.note}</div> : null}
 
           {data.links.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-6 text-center text-gray-500 dark:text-gray-400 text-p4">
               No IaC resources found to correlate.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">IaC resource</th>
                   <th className="py-2 pr-4">Defined in</th>
@@ -129,8 +129,8 @@ const CodeToCloud = () => {
                     <td className="py-2 pr-4 font-mono text-p5 text-text-input-value">
                       {l.iac_type} · {l.iac_name}
                     </td>
-                    <td className="py-2 pr-4 font-mono text-p6 text-gray-400">{l.iac_file}</td>
-                    <td className="py-2 pr-4 font-mono text-p6 text-gray-400">
+                    <td className="py-2 pr-4 font-mono text-p6 text-gray-500 dark:text-gray-400">{l.iac_file}</td>
+                    <td className="py-2 pr-4 font-mono text-p6 text-gray-500 dark:text-gray-400">
                       {l.cloud_type || '—'}
                     </td>
                     <td className="py-2 pr-4">{l.deployed ? l.cloud_count : '—'}</td>
@@ -144,7 +144,7 @@ const CodeToCloud = () => {
                           TYPE MATCH
                         </span>
                       ) : (
-                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gray-500/15 text-gray-400">
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gray-500/15 text-gray-500 dark:text-gray-400">
                           NOT DEPLOYED
                         </span>
                       )}

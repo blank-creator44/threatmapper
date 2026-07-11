@@ -35,7 +35,7 @@ const ToxicCombinations = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Toxic Combinations</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Individually-tolerable risks that become critical when stacked on the same entity —
         the attack chains an adversary would actually exploit.
       </p>
@@ -59,7 +59,7 @@ const ToxicCombinations = () => {
           </div>
 
           {data.combinations.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No toxic combinations detected. ✓
             </div>
           ) : (
@@ -79,14 +79,14 @@ const ToxicCombinations = () => {
                       </span>
                       <span className="text-p3 text-text-input-value">{c.title}</span>
                     </div>
-                    <div className="text-p5 text-gray-400 mt-1">
+                    <div className="text-p5 text-gray-500 dark:text-gray-400 mt-1">
                       {c.entity_type}: <span className="font-mono">{c.entity}</span>
                     </div>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {c.factors.map((f, j) => (
                         <span
                           key={j}
-                          className="font-mono text-[11px] px-2 py-0.5 rounded bg-bg-grid-border/40 text-gray-300"
+                          className="font-mono text-[11px] px-2 py-0.5 rounded bg-bg-grid-border/40 text-gray-500 dark:text-gray-300"
                         >
                           {f}
                         </span>

@@ -40,7 +40,7 @@ const DSPM = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Data Security (DSPM)</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Discover cloud data stores, classify them by sensitivity, and surface publicly
         exposed or unprotected data.
       </p>
@@ -66,12 +66,12 @@ const DSPM = () => {
           </div>
 
           {data.data_stores.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No data stores discovered in the connected cloud accounts.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Data store</th>
                   <th className="py-2 pr-4">Type</th>
@@ -86,7 +86,7 @@ const DSPM = () => {
                 {data.data_stores.map((d, i) => (
                   <tr key={i} className="border-b border-bg-grid-border/40">
                     <td className="py-2 pr-4 text-text-input-value">{d.name}</td>
-                    <td className="py-2 pr-4 font-mono text-p5 text-gray-400">{d.type}</td>
+                    <td className="py-2 pr-4 font-mono text-p5 text-gray-500 dark:text-gray-400">{d.type}</td>
                     <td className="py-2 pr-4">
                       {d.sensitivity === 'sensitive' ? (
                         <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-orange-400/15 text-orange-300">
@@ -105,8 +105,8 @@ const DSPM = () => {
                         <span className="text-gray-500">private</span>
                       )}
                     </td>
-                    <td className="py-2 pr-4 text-gray-400">{d.account || '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{d.region || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{d.account || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{d.region || '—'}</td>
                     <td className="py-2 pr-4">
                       {d.public ? (
                         <PromoteToRemediationButton

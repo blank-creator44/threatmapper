@@ -42,7 +42,7 @@ function sevColor(s: string): string {
   if (v === 'critical') return 'text-red-500';
   if (v === 'high') return 'text-orange-400';
   if (v === 'medium') return 'text-yellow-400';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const RemediationBoard = () => {
@@ -64,7 +64,7 @@ const RemediationBoard = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Remediation</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Track findings through their fix lifecycle. Status persists across rescans.
       </p>
 
@@ -78,20 +78,20 @@ const RemediationBoard = () => {
           <div className="flex flex-wrap gap-3 mb-7">
             {STATUSES.map((s) => (
               <div key={s.key} className="rounded-lg bg-bg-card px-4 py-3 min-w-[130px]">
-                <div className="text-p6 text-gray-400">{s.label}</div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400">{s.label}</div>
                 <div className="text-h3 mt-0.5">{data.counts[s.key] ?? 0}</div>
               </div>
             ))}
           </div>
 
           {data.tasks.length === 0 ? (
-            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+            <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
               No remediation tasks yet. Promote a finding from Vulnerabilities, Compliance,
               or IOC Matches to start tracking it here.
             </div>
           ) : (
             <table className="w-full text-left text-p4">
-              <thead className="text-p6 text-gray-400 border-b border-bg-grid-border">
+              <thead className="text-p6 text-gray-500 dark:text-gray-400 border-b border-bg-grid-border">
                 <tr>
                   <th className="py-2 pr-4">Finding</th>
                   <th className="py-2 pr-4">Type</th>
@@ -107,12 +107,12 @@ const RemediationBoard = () => {
                     <td className="py-2 pr-4 text-text-input-value max-w-[360px] truncate">
                       {t.title || t.finding_id}
                     </td>
-                    <td className="py-2 pr-4 text-gray-400">{t.finding_type || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{t.finding_type || '—'}</td>
                     <td className={'py-2 pr-4 ' + sevColor(t.severity)}>
                       {t.severity || '—'}
                     </td>
                     <td className="py-2 pr-4 font-mono">{t.risk_score || '—'}</td>
-                    <td className="py-2 pr-4 text-gray-400">{t.assignee || '—'}</td>
+                    <td className="py-2 pr-4 text-gray-500 dark:text-gray-400">{t.assignee || '—'}</td>
                     <td className="py-2 pr-4">
                       <select
                         value={t.status}

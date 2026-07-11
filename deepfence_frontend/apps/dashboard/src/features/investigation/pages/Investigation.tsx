@@ -25,7 +25,7 @@ function catColor(c: string): string {
   if (c === 'Threat') return 'text-red-400';
   if (c === 'Exposure') return 'text-orange-300';
   if (c === 'Remediation') return 'text-blue-300';
-  return 'text-gray-400';
+  return 'text-gray-500 dark:text-gray-400';
 }
 
 const Investigation = () => {
@@ -39,7 +39,7 @@ const Investigation = () => {
   return (
     <div className="p-5 text-text-text-and-icon">
       <h1 className="text-h3 mb-1">Incident Investigation</h1>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Investigate any asset, identity, or finding — pull together its exposure, threat
         indicators, and remediation context in one place.
       </p>
@@ -63,16 +63,16 @@ const Investigation = () => {
 
       {data ? (
         !data.found ? (
-          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
             No entity found matching “{data.name}”.
           </div>
         ) : (
           <>
             <div className="rounded-lg bg-bg-card px-5 py-4 mb-5 flex items-center justify-between">
               <div>
-                <div className="text-p6 text-gray-400">{data.kind}</div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400">{data.kind}</div>
                 <div className="text-h3 text-text-input-value font-mono">{data.name}</div>
-                <div className="text-p5 text-gray-400 mt-1">{data.detail}</div>
+                <div className="text-p5 text-gray-500 dark:text-gray-400 mt-1">{data.detail}</div>
               </div>
               <PromoteToRemediationButton
                 task={{
@@ -89,7 +89,7 @@ const Investigation = () => {
 
             <h2 className="text-h5 mb-2">Context</h2>
             {data.context.length === 0 ? (
-              <div className="text-p4 text-gray-400 mb-5">
+              <div className="text-p4 text-gray-500 dark:text-gray-400 mb-5">
                 No risk context found — entity appears clean.
               </div>
             ) : (
@@ -101,7 +101,7 @@ const Investigation = () => {
                     </span>
                     <div>
                       <div className="text-text-input-value">{c.label}</div>
-                      <div className="text-p6 text-gray-400">{c.detail}</div>
+                      <div className="text-p6 text-gray-500 dark:text-gray-400">{c.detail}</div>
                     </div>
                   </div>
                 ))}
@@ -111,7 +111,7 @@ const Investigation = () => {
             {data.next_steps.length ? (
               <>
                 <h2 className="text-h5 mb-2">Recommended next steps</h2>
-                <ul className="list-disc pl-6 text-p4 text-gray-300">
+                <ul className="list-disc pl-6 text-p4 text-gray-500 dark:text-gray-300">
                   {data.next_steps.map((s, i) => (
                     <li key={i} className="mb-1">
                       {s}

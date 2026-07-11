@@ -44,7 +44,7 @@ const DriftDetection = () => {
           {baseline.isLoading ? 'Snapshotting…' : 'Set baseline'}
         </button>
       </div>
-      <p className="text-p5 text-gray-400 mb-5">
+      <p className="text-p5 text-gray-500 dark:text-gray-400 mb-5">
         Snapshot your approved cloud inventory, then detect resources that appear or disappear —
         infrastructure drift from the approved state.
       </p>
@@ -54,7 +54,7 @@ const DriftDetection = () => {
 
       {data ? (
         !data.has_baseline ? (
-          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-400 text-p4">
+          <div className="rounded-lg bg-bg-card px-5 py-8 text-center text-gray-500 dark:text-gray-400 text-p4">
             No baseline set yet. Click <b>Set baseline</b> to snapshot the current inventory
             ({data.baseline_size || 0} resources) as your approved state.
           </div>
@@ -88,7 +88,7 @@ const DriftDetection = () => {
                 <div>
                   <h2 className="text-h5 mb-2 text-orange-400">Added since baseline</h2>
                   {data.added.length ? (
-                    <ul className="font-mono text-p5 text-gray-300">
+                    <ul className="font-mono text-p5 text-gray-500 dark:text-gray-300">
                       {data.added.map((a, i) => (
                         <li key={i} className="py-1 border-b border-bg-grid-border/40">
                           + {a}
@@ -102,7 +102,7 @@ const DriftDetection = () => {
                 <div>
                   <h2 className="text-h5 mb-2 text-red-400">Removed since baseline</h2>
                   {data.removed.length ? (
-                    <ul className="font-mono text-p5 text-gray-300">
+                    <ul className="font-mono text-p5 text-gray-500 dark:text-gray-300">
                       {data.removed.map((a, i) => (
                         <li key={i} className="py-1 border-b border-bg-grid-border/40">
                           − {a}
