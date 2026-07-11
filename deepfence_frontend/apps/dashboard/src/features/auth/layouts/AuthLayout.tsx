@@ -65,7 +65,7 @@ export const AuthLayout = () => {
         <div className="h-full grid place-items-center">
           <div className="flex mt-4">
             <BrandLogo />
-            <span className="dark:text-text-input-value text-white text-h2 font-normal ml-2">
+            <span className="text-text-input-value text-h2 font-normal ml-2">
               Kyro9
             </span>
           </div>
