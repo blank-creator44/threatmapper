@@ -91,7 +91,7 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: VulnerabilityIcon,
     subItems: [
       { title: 'Vulnerabilities', to: '/vulnerability' },
-      { title: 'Software Composition', to: '/sca' },
+      { title: 'SCA (Dependencies)', to: '/sca' },
     ],
   },
   {
