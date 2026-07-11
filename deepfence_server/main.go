@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/deepfence/ThreatMapper/deepfence_server/apiDocs"
 	consolediagnosis "github.com/deepfence/ThreatMapper/deepfence_server/diagnosis/console-diagnosis"
@@ -219,10 +220,41 @@ func main() {
 		}
 	}()
 
+	// Automation Rules engine — periodically evaluate enabled rules and fire
+	// actions. Detached (not in wg): it exits when ctx is cancelled on shutdown.
+	go runAutomationRuleEvaluator(ctx)
+
 	wg.Wait()
 	cancel()
 
 	log.Info().Msg("deepfence-server stopped")
+}
+
+// runAutomationRuleEvaluator ticks every few minutes and evaluates the
+// Automation Rules engine for each namespace, so rules fire automatically
+// (the /automation/evaluate endpoint does the same on demand).
+func runAutomationRuleEvaluator(ctx context.Context) {
+	ticker := time.NewTicker(3 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			for _, ns := range directory.GetAllNamespaces() {
+				nsCtx := directory.NewContextWithNameSpace(ns)
+				fired, matched, err := handler.RunAutomationRules(nsCtx)
+				if err != nil {
+					log.Warn().Err(err).Msgf("automation rule evaluation ns=%s", ns)
+					continue
+				}
+				if fired > 0 {
+					log.Info().Msgf("automation rules: %d action(s) fired (%d matched) ns=%s",
+						fired, matched, ns)
+				}
+			}
+		}
+	}
 }
 
 func initialize() (*Config, error) {

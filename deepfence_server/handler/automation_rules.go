@@ -289,6 +289,14 @@ func (h *Handler) DeleteAutomationRule(w http.ResponseWriter, r *http.Request) {
 	_ = httpext.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// RunAutomationRules evaluates all enabled rules once for the namespace already
+// present in ctx. Exported for the periodic background evaluator in main so the
+// engine fires automatically, not only via the run-now endpoint.
+func RunAutomationRules(ctx context.Context) (fired int, matched int, err error) {
+	fired, matched, _, err = evaluateAutomationRules(ctx)
+	return fired, matched, err
+}
+
 // EvaluateAutomationRules runs all enabled rules against current findings now,
 // firing actions for findings not already actioned, and returns what fired.
 func (h *Handler) EvaluateAutomationRules(w http.ResponseWriter, r *http.Request) {
