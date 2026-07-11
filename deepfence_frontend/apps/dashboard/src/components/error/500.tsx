@@ -34,7 +34,7 @@ const ErrorComponent = ({ maintenance }: { maintenance: boolean }) => {
           <span>
             {maintenance
               ? 'Please try again after some time.'
-              : 'If problem persists, please contact deepfence.'}
+              : 'If problem persists, please contact support.'}
           </span>
         </h4>
         {!maintenance ? (
