@@ -38,6 +38,7 @@ import { module as reports } from '@/features/reports/pages/Reports';
 import { module as runtimeProtection } from '@/features/runtime/pages/RuntimeProtection';
 import { module as threatHunt } from '@/features/hunt/pages/ThreatHunt';
 import { module as iacScan } from '@/features/iac/pages/IaCScan';
+import { module as automationRules } from '@/features/automation/pages/AutomationRules';
 import { module as policyManagement } from '@/features/policy/pages/PolicyManagement';
 import { module as softwareComposition } from '@/features/sca/pages/SoftwareComposition';
 import { module as supplyChain } from '@/features/sca/pages/SupplyChain';
@@ -379,6 +380,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'policies',
         ...policyManagement,
         meta: { title: 'Policy Management' },
+      },
+      {
+        path: 'automation',
+        ...automationRules,
+        meta: { title: 'Automation Rules' },
       },
       {
         path: 'ioc-matches',

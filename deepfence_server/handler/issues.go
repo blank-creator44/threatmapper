@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"net/http"
 	"sort"
 
@@ -75,6 +76,41 @@ func (h *Handler) GetIssues(w http.ResponseWriter, r *http.Request) {
 	session := nc.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeRead})
 	defer session.Close(ctx)
 
+	resp.Issues = collectAllIssues(ctx, session)
+
+	// rank: severity, then risk desc.
+	sort.SliceStable(resp.Issues, func(i, j int) bool {
+		ri, rj := sevRank(resp.Issues[i].Severity), sevRank(resp.Issues[j].Severity)
+		if ri != rj {
+			return ri < rj
+		}
+		return resp.Issues[i].RiskScore > resp.Issues[j].RiskScore
+	})
+	for _, is := range resp.Issues {
+		switch is.Severity {
+		case "critical":
+			resp.Critical++
+		case "high":
+			resp.High++
+		case "medium":
+			resp.Medium++
+		default:
+			resp.Low++
+		}
+	}
+
+	if err := httpext.JSON(w, http.StatusOK, resp); err != nil {
+		log.Error().Msg(err.Error())
+	}
+}
+
+// collectAllIssues runs the cross-module finding queries against an open read
+// session and returns the normalized (unsorted) issue list. Shared by the
+// unified Issues inbox and the automation-rules evaluator so both see the same
+// findings. Callers own sorting / roll-up.
+func collectAllIssues(ctx context.Context, session neo4j.SessionWithContext) []Issue {
+	issues := []Issue{}
+
 	collect := func(query string, params map[string]interface{}, fn func(rec *neo4j.Record) Issue) {
 		res, err := session.Run(ctx, query, params)
 		if err != nil {
@@ -83,7 +119,7 @@ func (h *Handler) GetIssues(w http.ResponseWriter, r *http.Request) {
 		}
 		if recs, err := res.Collect(ctx); err == nil {
 			for _, rec := range recs {
-				resp.Issues = append(resp.Issues, fn(rec))
+				issues = append(issues, fn(rec))
 			}
 		}
 	}
@@ -136,28 +172,5 @@ func (h *Handler) GetIssues(w http.ResponseWriter, r *http.Request) {
 				Entity: recStr(rec, "host"), Detail: "runtime detection", RiskScore: sevScore(sev)}
 		})
 
-	// rank: severity, then risk desc.
-	sort.SliceStable(resp.Issues, func(i, j int) bool {
-		ri, rj := sevRank(resp.Issues[i].Severity), sevRank(resp.Issues[j].Severity)
-		if ri != rj {
-			return ri < rj
-		}
-		return resp.Issues[i].RiskScore > resp.Issues[j].RiskScore
-	})
-	for _, is := range resp.Issues {
-		switch is.Severity {
-		case "critical":
-			resp.Critical++
-		case "high":
-			resp.High++
-		case "medium":
-			resp.Medium++
-		default:
-			resp.Low++
-		}
-	}
-
-	if err := httpext.JSON(w, http.StatusOK, resp); err != nil {
-		log.Error().Msg(err.Error())
-	}
+	return issues
 }

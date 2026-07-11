@@ -147,6 +147,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/remediation',
   },
   {
+    title: 'Automation',
+    Icon: IntegrationsIcon,
+    to: '/automation',
+  },
+  {
     title: 'Reports',
     Icon: IntegrationsIcon,
     to: '/reports',
