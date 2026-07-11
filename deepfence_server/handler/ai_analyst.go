@@ -90,65 +90,103 @@ func (h *Handler) buildSecurityContext(ctx context.Context, session neo4j.Sessio
 	return b.String()
 }
 
-// runGenAI sends a prompt to the configured default GenAI integration and
-// returns the collected response. Errors if none is configured.
-func (h *Handler) runGenAI(ctx context.Context, prompt string) (string, error) {
+// streamGenAI sends a prompt to the configured default GenAI integration and
+// invokes onToken for each streamed fragment as it arrives. Errors if none is
+// configured. Shared by the streaming (SSE) and collecting handlers.
+func (h *Handler) streamGenAI(ctx context.Context, prompt string, onToken func(string)) error {
 	pgClient, err := directory.PostgresClient(ctx)
 	if err != nil {
-		return "", err
+		return err
 	}
 	dbIntegration, err := pgClient.GetDefaultGenerativeAiIntegration(ctx)
 	if err != nil {
-		return "", err
+		return err
 	}
 	aesValue, err := model.GetAESValueForEncryption(ctx, pgClient)
 	if err != nil {
-		return "", err
+		return err
 	}
 	aes := encryption.AES{}
 	if err := json.Unmarshal(aesValue, &aes); err != nil {
-		return "", err
+		return err
 	}
 	integration, err := generative_ai_integration.NewGenerativeAiIntegrationFromDBEntry(ctx, dbIntegration.IntegrationType, dbIntegration.Config)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if err := integration.DecryptSecret(aes); err != nil {
-		return "", err
+		return err
 	}
 
 	ch := make(chan string, 32)
 	done := make(chan error, 1)
 	go func() { done <- integration.Message(ctx, prompt, ch) }()
 
-	var sb strings.Builder
-	deadline := time.After(45 * time.Second)
+	deadline := time.After(90 * time.Second)
 	for {
 		select {
 		case msg := <-ch:
 			if msg == model.GenerativeAiIntegrationExitMessage {
-				return sb.String(), nil
+				return nil
 			}
-			sb.WriteString(msg)
+			onToken(msg)
 		case err := <-done:
-			if err != nil && sb.Len() == 0 {
-				return "", err
-			}
 			time.Sleep(50 * time.Millisecond)
 			for {
 				select {
 				case msg := <-ch:
 					if msg != model.GenerativeAiIntegrationExitMessage {
-						sb.WriteString(msg)
+						onToken(msg)
 					}
 				default:
-					return sb.String(), nil
+					return err
 				}
 			}
 		case <-deadline:
-			return sb.String(), nil
+			return nil
 		}
 	}
+}
+
+// runGenAI collects the full streamed response into a string.
+func (h *Handler) runGenAI(ctx context.Context, prompt string) (string, error) {
+	var sb strings.Builder
+	err := h.streamGenAI(ctx, prompt, func(s string) { sb.WriteString(s) })
+	if err != nil && sb.Len() == 0 {
+		return "", err
+	}
+	return sb.String(), nil
+}
+
+// buildAnalystPrompt gathers live graph context and returns the analyst prompt
+// plus the raw context (used for the graph-only fallback).
+func (h *Handler) buildAnalystPrompt(ctx context.Context, question string) (string, string) {
+	nc, err := directory.Neo4jClient(ctx)
+	if err != nil {
+		return "", ""
+	}
+	session := nc.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeRead})
+	contextText := h.buildSecurityContext(ctx, session)
+	session.Close(ctx)
+
+	prompt := "You are Kyro9, an expert cloud security analyst. Live environment context " +
+		"from the security graph:\n" + contextText +
+		"\n\nUser question: " + question +
+		"\n\nAnswer in under 180 words. Give the specific top risks, why each matters, and " +
+		"concrete remediation steps. Reference the actual assets/findings above."
+	return prompt, contextText
+}
+
+// graphFallbackAnswer is the deterministic answer used when no model is configured.
+func graphFallbackAnswer(contextText string) string {
+	return "Based on your live security graph:\n\n" + contextText +
+		"\nPrioritized guidance:\n" +
+		"1. Remove public access from internet-exposed assets first — they are the most " +
+		"directly reachable attack surface.\n" +
+		"2. Investigate any assets matching malware IOCs immediately (assume compromise).\n" +
+		"3. Right-size admin/toxic identities to cut blast radius.\n" +
+		"4. Work down the top failing controls by affected-resource count.\n\n" +
+		"(Configure a GenAI integration under Settings to get AI-generated, conversational analysis.)"
 }
 
 // AISecurityAnalyst answers a security question grounded in the graph context.
@@ -163,20 +201,7 @@ func (h *Handler) AISecurityAnalyst(w http.ResponseWriter, r *http.Request) {
 		question = "What are my top security risks right now and how should I fix them first?"
 	}
 
-	nc, err := directory.Neo4jClient(ctx)
-	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-	session := nc.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeRead})
-	contextText := h.buildSecurityContext(ctx, session)
-	session.Close(ctx)
-
-	prompt := "You are Kyro9, an expert cloud security analyst. Live environment context " +
-		"from the security graph:\n" + contextText +
-		"\n\nUser question: " + question +
-		"\n\nAnswer in under 180 words. Give the specific top risks, why each matters, and " +
-		"concrete remediation steps. Reference the actual assets/findings above."
+	prompt, contextText := h.buildAnalystPrompt(ctx, question)
 
 	resp := AIAnalystResponse{Context: contextText, Source: "ai"}
 	answer, err := h.runGenAI(ctx, prompt)
@@ -185,14 +210,7 @@ func (h *Handler) AISecurityAnalyst(w http.ResponseWriter, r *http.Request) {
 			log.Info().Msgf("ai-analyst: GenAI unavailable (%v); using graph analysis", err)
 		}
 		resp.Source = "graph"
-		resp.Answer = "Based on your live security graph:\n\n" + contextText +
-			"\nPrioritized guidance:\n" +
-			"1. Remove public access from internet-exposed assets first — they are the most " +
-			"directly reachable attack surface.\n" +
-			"2. Investigate any assets matching malware IOCs immediately (assume compromise).\n" +
-			"3. Right-size admin/toxic identities to cut blast radius.\n" +
-			"4. Work down the top failing controls by affected-resource count.\n\n" +
-			"(Configure a GenAI integration under Settings to get AI-generated, conversational analysis.)"
+		resp.Answer = graphFallbackAnswer(contextText)
 	} else {
 		resp.Answer = answer
 	}
@@ -200,4 +218,52 @@ func (h *Handler) AISecurityAnalyst(w http.ResponseWriter, r *http.Request) {
 	if err := httpext.JSON(w, http.StatusOK, resp); err != nil {
 		log.Error().Msg(err.Error())
 	}
+}
+
+// AISecurityAnalystStream is the token-streaming (SSE) variant used by the
+// chatbot: it emits each model fragment as it arrives so the answer appears
+// live. Frames are `data: {json}\n\n` — {"source":...}, {"t":fragment},
+// {"done":true}, or {"error":...}. POST /deepfence/lookup/ai-analyst-stream.
+func (h *Handler) AISecurityAnalystStream(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	ctx := r.Context()
+
+	var req AIAnalystRequest
+	_ = httpext.DecodeJSON(r, httpext.NoQueryParams, MaxPostRequestSize, &req)
+	question := strings.TrimSpace(req.Question)
+	if question == "" {
+		question = "What are my top security risks right now and how should I fix them first?"
+	}
+
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no") // disable nginx response buffering
+	w.WriteHeader(http.StatusOK)
+
+	send := func(obj map[string]interface{}) {
+		b, _ := json.Marshal(obj)
+		fmt.Fprintf(w, "data: %s\n\n", b)
+		flusher.Flush()
+	}
+
+	prompt, contextText := h.buildAnalystPrompt(ctx, question)
+
+	send(map[string]interface{}{"source": "ai"})
+	streamed := false
+	gerr := h.streamGenAI(ctx, prompt, func(tok string) {
+		streamed = true
+		send(map[string]interface{}{"t": tok})
+	})
+	if gerr != nil && !streamed {
+		log.Info().Msgf("ai-analyst-stream: GenAI unavailable (%v); using graph analysis", gerr)
+		send(map[string]interface{}{"source": "graph"})
+		send(map[string]interface{}{"t": graphFallbackAnswer(contextText)})
+	}
+	send(map[string]interface{}{"done": true})
 }

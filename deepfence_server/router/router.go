@@ -343,6 +343,7 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/compliance/packs", dfHandler.GetCompliancePacks)
 				r.Post("/aspm", dfHandler.GetASPM)
 				r.Post("/ai-analyst", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.AISecurityAnalyst))
+				r.Post("/ai-analyst-stream", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.AISecurityAnalystStream))
 				r.Post("/ai-autofix", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.GenerateRemediation))
 				r.Post("/business-risk", dfHandler.GetBusinessRisk)
 				r.Post("/business-context/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertBusinessContext))

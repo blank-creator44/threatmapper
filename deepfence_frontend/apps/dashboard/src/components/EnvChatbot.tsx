@@ -1,23 +1,16 @@
-import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from 'tailwind-preset';
 
-import { authedJSONPost } from '@/utils/feedFetch';
+import { authedStreamPost } from '@/utils/feedFetch';
 
 // EnvChatbot — floating "Ask Kyro9" assistant (bottom-right, all dashboard
-// pages). Grounded in the live security graph via the existing AI Analyst
-// endpoint (POST /deepfence/lookup/ai-analyst), powered by the configured
-// GenAI model (OpenRouter). Each question is answered against the current
-// environment; the endpoint is stateless so we send only the latest question.
+// pages). Grounded in the live security graph via the AI Analyst streaming
+// endpoint (POST /deepfence/lookup/ai-analyst-stream), powered by the configured
+// GenAI model. Answers stream in token-by-token so they appear instantly.
 
-type Resp = { answer: string; source: string; context: string };
 type Msg = { role: 'user' | 'assistant'; text: string; source?: string };
-
-function ask(question: string): Promise<Resp> {
-  return authedJSONPost<Resp>('/deepfence/lookup/ai-analyst', JSON.stringify({ question }));
-}
 
 const SUGGESTIONS = [
   'What are my top security risks right now?',
@@ -66,37 +59,64 @@ export const EnvChatbot = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [streaming, setStreaming] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-
-  const mutation = useMutation({
-    mutationFn: ask,
-    onSuccess: (r) =>
-      setMsgs((m) => [...m, { role: 'assistant', text: r.answer, source: r.source }]),
-    onError: () =>
-      setMsgs((m) => [
-        ...m,
-        {
-          role: 'assistant',
-          text: "I couldn't reach the analysis engine. Check that a GenAI provider is configured in Settings → Integrations.",
-        },
-      ]),
-  });
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [msgs, mutation.isLoading, open]);
+  }, [msgs, open]);
 
-  const send = (q: string) => {
+  const send = async (q: string) => {
     const question = q.trim();
-    if (!question || mutation.isLoading) return;
-    setMsgs((m) => [...m, { role: 'user', text: question }]);
+    if (!question || streaming) return;
     setInput('');
-    mutation.mutate(question);
+    // append the user message + an empty assistant bubble to stream into
+    setMsgs((m) => [...m, { role: 'user', text: question }, { role: 'assistant', text: '' }]);
+    setStreaming(true);
+
+    let src: string | undefined;
+    const appendToken = (t: string) =>
+      setMsgs((m) => {
+        const copy = [...m];
+        const last = copy[copy.length - 1];
+        if (last && last.role === 'assistant') {
+          copy[copy.length - 1] = { ...last, text: last.text + t, source: src };
+        }
+        return copy;
+      });
+
+    try {
+      await authedStreamPost(
+        '/deepfence/lookup/ai-analyst-stream',
+        JSON.stringify({ question }),
+        (obj) => {
+          if (obj.source) src = obj.source;
+          if (obj.error) appendToken(`\n\n_(error: ${obj.error})_`);
+          if (obj.t) appendToken(obj.t);
+        },
+      );
+    } catch {
+      setMsgs((m) => {
+        const copy = [...m];
+        const last = copy[copy.length - 1];
+        if (last && last.role === 'assistant' && !last.text) {
+          copy[copy.length - 1] = {
+            ...last,
+            text: "I couldn't reach the analysis engine. Check that a GenAI provider is configured in Settings → Integrations.",
+          };
+        }
+        return copy;
+      });
+    } finally {
+      setStreaming(false);
+    }
   };
+
+  const lastIsEmptyAssistant = (i: number, m: Msg) =>
+    m.role === 'assistant' && !m.text && i === msgs.length - 1 && streaming;
 
   return (
     <>
-      {/* launcher */}
       {!open ? (
         <button
           onClick={() => setOpen(true)}
@@ -111,7 +131,6 @@ export const EnvChatbot = () => {
         </button>
       ) : null}
 
-      {/* panel */}
       {open ? (
         <div
           className={cn(
@@ -122,7 +141,6 @@ export const EnvChatbot = () => {
           role="dialog"
           aria-label="Kyro9 environment assistant"
         >
-          {/* header */}
           <div className="flex items-center gap-2 px-4 py-3 bg-accent-accent text-white shrink-0">
             <span className="h-5 w-5">
               <ChatIcon />
@@ -142,7 +160,6 @@ export const EnvChatbot = () => {
             </button>
           </div>
 
-          {/* messages */}
           <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3 text-text-text-and-icon">
             {msgs.length === 0 ? (
               <div className="text-p5 text-gray-500 dark:text-gray-400">
@@ -174,12 +191,18 @@ export const EnvChatbot = () => {
               ) : (
                 <div key={i} className="flex justify-start">
                   <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-bg-page border border-bg-grid-border px-3 py-2 text-p5 text-text-input-value">
-                    <div className={proseClasses}>
-                      <Markdown skipHtml remarkPlugins={[remarkGfm]}>
-                        {m.text}
-                      </Markdown>
-                    </div>
-                    {m.source ? (
+                    {lastIsEmptyAssistant(i, m) ? (
+                      <span className="text-gray-500 dark:text-gray-400 animate-pulse">
+                        Reading your environment…
+                      </span>
+                    ) : (
+                      <div className={proseClasses}>
+                        <Markdown skipHtml remarkPlugins={[remarkGfm]}>
+                          {m.text}
+                        </Markdown>
+                      </div>
+                    )}
+                    {m.source && m.text ? (
                       <div className="mt-1.5 text-[10px] font-mono uppercase tracking-wide text-gray-400 dark:text-gray-500">
                         {m.source === 'ai' ? 'AI-generated' : 'Graph analysis'}
                       </div>
@@ -188,18 +211,9 @@ export const EnvChatbot = () => {
                 </div>
               ),
             )}
-
-            {mutation.isLoading ? (
-              <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm bg-bg-page border border-bg-grid-border px-3 py-2 text-p5 text-gray-500 dark:text-gray-400 animate-pulse">
-                  Reading your environment…
-                </div>
-              </div>
-            ) : null}
             <div ref={endRef} />
           </div>
 
-          {/* input */}
           <div className="shrink-0 border-t border-bg-grid-border p-2 flex items-end gap-2">
             <textarea
               value={input}
@@ -216,7 +230,7 @@ export const EnvChatbot = () => {
             />
             <button
               onClick={() => send(input)}
-              disabled={!input.trim() || mutation.isLoading}
+              disabled={!input.trim() || streaming}
               aria-label="Send"
               className="h-9 w-9 shrink-0 rounded-lg bg-accent-accent text-white flex items-center justify-center disabled:opacity-40 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-accent"
             >
