@@ -4,6 +4,7 @@ import { cn } from 'tailwind-preset';
 
 import { AppHeader } from '@/components/AppHeader';
 import { DfCommunication } from '@/components/DfCommunication';
+import { EnvChatbot } from '@/components/EnvChatbot';
 import { getSideNavigationState, SideNavigation } from '@/components/SideNavigation';
 
 export const RootLayout = () => {
@@ -26,6 +27,7 @@ export const RootLayout = () => {
         <DfCommunication />
         <Outlet />
       </main>
+      <EnvChatbot />
     </div>
   );
 };
