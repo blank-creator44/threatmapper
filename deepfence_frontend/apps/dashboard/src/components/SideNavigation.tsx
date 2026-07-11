@@ -80,6 +80,7 @@ const DefaultMenuItems: Array<MenuItem> = [
       { title: 'Posture', to: '/posture' },
       { title: 'Compliance', to: '/compliance' },
       { title: 'Compliance Explorer', to: '/compliance-explorer' },
+      { title: 'Compliance Packs', to: '/compliance-packs' },
       { title: 'Exposure', to: '/exposure' },
       { title: 'Toxic Combinations', to: '/toxic-combinations' },
       { title: 'Drift Detection', to: '/drift' },

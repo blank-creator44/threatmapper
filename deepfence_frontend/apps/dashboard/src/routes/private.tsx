@@ -18,6 +18,7 @@ import { RootLayout } from '@/features/common/RootLayout';
 import { module as ciem } from '@/features/ciem/pages/CIEMView';
 import { module as effectiveAccess } from '@/features/ciem/pages/EffectiveAccess';
 import { module as complianceExplorer } from '@/features/compliance/pages/ComplianceExplorer';
+import { module as compliancePacks } from '@/features/compliance/pages/CompliancePacks';
 import { module as complianceReport } from '@/features/compliance/pages/ComplianceReport';
 import { module as aiPosture } from '@/features/ai-spm/pages/AIPosture';
 import { module as aspm } from '@/features/code/pages/ASPM';
@@ -385,6 +386,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'automation',
         ...automationRules,
         meta: { title: 'Automation Rules' },
+      },
+      {
+        path: 'compliance-packs',
+        ...compliancePacks,
+        meta: { title: 'Compliance Packs' },
       },
       {
         path: 'ioc-matches',

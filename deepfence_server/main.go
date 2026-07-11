@@ -246,11 +246,13 @@ func runAutomationRuleEvaluator(ctx context.Context) {
 				fired, matched, err := handler.RunAutomationRules(nsCtx)
 				if err != nil {
 					log.Warn().Err(err).Msgf("automation rule evaluation ns=%s", ns)
-					continue
-				}
-				if fired > 0 {
+				} else if fired > 0 {
 					log.Info().Msgf("automation rules: %d action(s) fired (%d matched) ns=%s",
 						fired, matched, ns)
+				}
+				// snapshot compliance scores so the audit-pack trend accumulates
+				if err := handler.RunComplianceSnapshot(nsCtx); err != nil {
+					log.Warn().Err(err).Msgf("compliance snapshot ns=%s", ns)
 				}
 			}
 		}

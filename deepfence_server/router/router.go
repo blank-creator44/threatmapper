@@ -281,6 +281,7 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/ci-gate", dfHandler.EvaluateGate)
 				r.Post("/effective-access", dfHandler.GetEffectiveAccess)
 				r.Post("/compliance-explorer", dfHandler.GetComplianceControls)
+				r.Post("/compliance/packs", dfHandler.GetCompliancePacks)
 				r.Post("/aspm", dfHandler.GetASPM)
 				r.Post("/ai-analyst", dfHandler.AISecurityAnalyst)
 				r.Post("/ai-autofix", dfHandler.GenerateRemediation)
