@@ -17,7 +17,7 @@ export function AppHeader() {
   return (
     <header
       className={cn(
-        'fixed z-10 top-0 bg-bg-left-nav h-[56px] w-full border-b border-bg-top-header',
+        'fixed z-10 top-0 bg-white dark:bg-bg-left-nav h-[56px] w-full border-b border-gray-200 dark:border-bg-top-header',
         'shadow-[0px_0px_2px_-2px_rgba(0,0,0,0.05),0px_2px_2px_-1px_rgba(0,0,0,0.10)]',
       )}
     >
@@ -37,7 +37,7 @@ export function AppHeader() {
             <div className="h-9 w-9 text-text-icon dark:text-brand-blue">
               <BrandLogo mode={mode} />
             </div>
-            <div className="dark:text-text-text-and-icon text-text-text-inverse text-[18px] leading-9 font-semibold tracking-tight">
+            <div className="text-text-text-and-icon text-[18px] leading-9 font-semibold tracking-tight">
               Kyro9
             </div>
           </DFLink>
@@ -45,7 +45,7 @@ export function AppHeader() {
         <div className="flex items-center gap-[18px] mr-6">
           <AutoRefresh />
 
-          <div className="h-[16px] w-[1px] dark:bg-bg-grid-border bg-[#2C375F]" />
+          <div className="h-[16px] w-[1px] dark:bg-bg-grid-border bg-gray-200" />
 
           <Dropdown
             triggerAsChild
@@ -100,7 +100,7 @@ export function AppHeader() {
             }
           >
             <button
-              className="dark:text-text-text-and-icon text-bg-grid-border flex gap-[6px] items-center text-p1a"
+              className="text-text-text-and-icon flex gap-[6px] items-center text-p1a"
               data-testid="buttonLoginUserDropdownId"
             >
               <div className="h-[18px] w-[18px]">

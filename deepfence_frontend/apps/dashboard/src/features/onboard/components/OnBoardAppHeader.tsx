@@ -45,13 +45,13 @@ export const OnboardAppHeader = () => {
   };
 
   return (
-    <div className="bg-bg-left-nav border-b border-bg-top-header shadow-[0px_0px_2px_-2px_rgba(0,0,0,0.05),0px_2px_2px_-1px_rgba(0,0,0,0.10)] isolate h-[54px] fixed top-0 w-full">
+    <div className="bg-white dark:bg-bg-left-nav border-b border-gray-200 dark:border-bg-top-header shadow-[0px_0px_2px_-2px_rgba(0,0,0,0.05),0px_2px_2px_-1px_rgba(0,0,0,0.10)] isolate h-[54px] fixed top-0 w-full">
       <div className="h-full flex items-center mx-16">
         <div className="mr-auto flex items-center">
           <span className="h-9 w-9 mr-3">
             <BrandLogo mode={mode} />
           </span>
-          <span className="dark:text-text-text-and-icon text-text-text-inverse text-[18px] leading-9 font-semibold tracking-tight">
+          <span className="text-text-text-and-icon text-[18px] leading-9 font-semibold tracking-tight">
             Kyro9
           </span>
           <DFLink
@@ -107,7 +107,7 @@ export const OnboardAppHeader = () => {
             }
           >
             <button
-              className="dark:text-text-text-and-icon text-bg-grid-border flex gap-[6px] items-center text-p1a"
+              className="text-text-text-and-icon flex gap-[6px] items-center text-p1a"
               data-testid="buttonLoginUserDropdownId"
             >
               <div className="h-[18px] w-[18px]">
