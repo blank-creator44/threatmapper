@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"mime/multipart"
 	"net/http"
 	"net/smtp"
@@ -102,6 +103,17 @@ func NewEmailSendByConfiguration(ctx context.Context, emailConfig model.EmailCon
 	default:
 		return nil, errors.New("invalid email provider")
 	}
+}
+
+// emailFrom returns the sender ("From") address. Many SMTP relays (e.g. Brevo)
+// require the From to be a validated sender / domain that differs from the SMTP
+// login username — DEEPFENCE_EMAIL_FROM lets us send from notification@kyro9.com
+// while still authenticating with the provider's login.
+func emailFrom(loginEmail string) string {
+	if f := strings.TrimSpace(os.Getenv("DEEPFENCE_EMAIL_FROM")); f != "" {
+		return f
+	}
+	return loginEmail
 }
 
 func (c *emailSenderCommon) getEmailBody(from string, recipients []string, subject string, text string, html string, attachments map[string][]byte) []byte {
@@ -202,7 +214,7 @@ func (e *emailSenderSES) Send(recipients []string, subject string, text string, 
 	svc := ses.New(sess)
 	input := &ses.SendRawEmailInput{
 		RawMessage: &ses.RawMessage{
-			Data: e.getEmailBody(e.emailConfig.EmailID, recipients, subject, text, html, attachments),
+			Data: e.getEmailBody(emailFrom(e.emailConfig.EmailID), recipients, subject, text, html, attachments),
 		},
 	}
 	_, err = svc.SendRawEmail(input)
@@ -236,9 +248,9 @@ func (e *emailSenderSMTP) Send(recipients []string, subject string, text string,
 	err = smtp.SendMail(
 		e.emailConfig.SMTP+":"+e.emailConfig.Port,
 		smtp.PlainAuth("", e.emailConfig.EmailID, e.emailConfig.Password, e.emailConfig.SMTP),
-		e.emailConfig.EmailID,
+		emailFrom(e.emailConfig.EmailID),
 		recipients,
-		e.getEmailBody(e.emailConfig.EmailID, recipients, subject, text, html, attachments),
+		e.getEmailBody(emailFrom(e.emailConfig.EmailID), recipients, subject, text, html, attachments),
 	)
 
 	if err != nil {
@@ -272,7 +284,7 @@ func (e *emailSenderSendGrid) Send(recipients []string, subject string, text str
 		return err
 	}
 
-	from := mail.NewEmail("", e.emailConfig.EmailID)
+	from := mail.NewEmail("", emailFrom(e.emailConfig.EmailID))
 	to := mail.NewEmail("", recipients[0])
 
 	client := sendgrid.NewSendClient(e.emailConfig.APIKey)
@@ -309,7 +321,7 @@ func (e *emailSenderSMTP) SendCustom(recipients []string, subject string, text s
 		return err
 	}
 
-	emailBody := e.getEmailBody(e.emailConfig.EmailID, recipients,
+	emailBody := e.getEmailBody(emailFrom(e.emailConfig.EmailID), recipients,
 		subject, text, html, attachments)
 
 	// Connect to the SMTP Server
@@ -340,7 +352,7 @@ func (e *emailSenderSMTP) SendCustom(recipients []string, subject string, text s
 	}
 
 	// To && From
-	if err = c.Mail(e.emailConfig.EmailID); err != nil {
+	if err = c.Mail(emailFrom(e.emailConfig.EmailID)); err != nil {
 		return err
 	}
 

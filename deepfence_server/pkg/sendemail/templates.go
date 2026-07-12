@@ -16,8 +16,8 @@ const (
 )
 
 const (
-	PasswordResetEmailSubject = "Deepfence - Reset Password"
-	UserInviteEmailSubject    = "Deepfence - Invitation to join %s"
+	PasswordResetEmailSubject = "Kyro9 - Reset Password"
+	UserInviteEmailSubject    = "Kyro9 - Invitation to join %s"
 )
 
 var (

@@ -5,7 +5,7 @@ import (
 )
 
 const (
-	Project           = "ThreatMapper"
+	Project           = "Kyro9"
 	ErrorUserNotFound = "user not found"
 )
 
