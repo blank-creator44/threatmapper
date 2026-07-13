@@ -40,6 +40,7 @@ import { module as runtimeProtection } from '@/features/runtime/pages/RuntimePro
 import { module as threatHunt } from '@/features/hunt/pages/ThreatHunt';
 import { module as iacScan } from '@/features/iac/pages/IaCScan';
 import { module as automationRules } from '@/features/automation/pages/AutomationRules';
+import { module as demoData } from '@/features/demo/pages/DemoData';
 import { module as policyManagement } from '@/features/policy/pages/PolicyManagement';
 import { module as softwareComposition } from '@/features/sca/pages/SoftwareComposition';
 import { module as supplyChain } from '@/features/sca/pages/SupplyChain';
@@ -381,6 +382,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'policies',
         ...policyManagement,
         meta: { title: 'Policy Management' },
+      },
+      {
+        path: 'demo-data',
+        ...demoData,
+        meta: { title: 'Demo Data' },
       },
       {
         path: 'automation',

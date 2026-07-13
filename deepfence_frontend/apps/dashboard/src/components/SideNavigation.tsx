@@ -167,6 +167,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     Icon: SettingsIcon,
     to: '/settings',
   },
+  {
+    title: 'Demo Data',
+    Icon: SettingsIcon,
+    to: '/demo-data',
+  },
 ];
 
 const ItemWrapper = ({
