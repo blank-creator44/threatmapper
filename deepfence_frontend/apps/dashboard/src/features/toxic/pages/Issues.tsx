@@ -35,6 +35,56 @@ function updateIssue(p: { id: string; status: string; assignee: string }): Promi
   return authedJSONPost('/deepfence/lookup/issues/update', JSON.stringify(p));
 }
 
+// ThreatRx — one-tap AI remediation for any issue. POST /deepfence/lookup/ai-autofix.
+type RxResp = { fix: string; source: 'ai' | 'graph' };
+function generateRx(i: Issue): Promise<RxResp> {
+  return authedJSONPost<RxResp>(
+    '/deepfence/lookup/ai-autofix',
+    JSON.stringify({
+      title: i.title,
+      finding_type: i.source.toLowerCase(),
+      detail: [i.detail, i.entity].filter(Boolean).join(' · '),
+    }),
+  );
+}
+
+// renderFix turns the model's markdown-ish output into text blocks + code blocks.
+function renderFix(text: string) {
+  const out: JSX.Element[] = [];
+  const re = /```(\w*)\n([\s\S]*?)```/g;
+  let last = 0;
+  let k = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const before = text.slice(last, m.index).trim();
+    if (before) {
+      out.push(
+        <p key={k++} className="text-p5 whitespace-pre-wrap mb-3 text-text-text-and-icon">
+          {before}
+        </p>,
+      );
+    }
+    out.push(
+      <pre
+        key={k++}
+        className="bg-bg-card border border-bg-grid-border rounded p-3 overflow-x-auto text-p6 font-mono mb-3"
+      >
+        {m[2].trim()}
+      </pre>,
+    );
+    last = re.lastIndex;
+  }
+  const rest = text.slice(last).trim();
+  if (rest) {
+    out.push(
+      <p key={k++} className="text-p5 whitespace-pre-wrap text-text-text-and-icon">
+        {rest}
+      </p>,
+    );
+  }
+  return out;
+}
+
 function sevColor(s: string): string {
   if (s === 'critical') return 'text-red-500';
   if (s === 'high') return 'text-orange-400';
@@ -100,6 +150,15 @@ const Issues = () => {
     if (assignee === (i.assignee || '')) return;
     update.mutate({ id: i.id, status: i.status || 'open', assignee });
   };
+
+  const [rxIssue, setRxIssue] = useState<Issue | null>(null);
+  const rx = useMutation({ mutationFn: generateRx });
+  const openRx = (i: Issue) => {
+    setRxIssue(i);
+    rx.reset();
+    rx.mutate(i);
+  };
+  const closeRx = () => setRxIssue(null);
 
   return (
     <div className="p-5 text-text-text-and-icon">
@@ -227,15 +286,27 @@ const Issues = () => {
                         />
                       </td>
                       <td className="py-2 pr-4">
-                        <PromoteToRemediationButton
-                          task={{
-                            finding_id: `issue:${i.id}`,
-                            finding_type: i.source.toLowerCase(),
-                            title: `${i.title}${i.entity ? ` · ${i.entity}` : ''}`,
-                            severity: i.severity,
-                            risk_score: i.risk_score,
-                          }}
-                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => openRx(i)}
+                            title="Get an AI-generated remediation"
+                            className="flex items-center gap-1 text-p5 px-2 py-0.5 rounded bg-accent-accent/15 text-accent-accent hover:bg-accent-accent/25 whitespace-nowrap"
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10z" />
+                            </svg>
+                            ThreatRx
+                          </button>
+                          <PromoteToRemediationButton
+                            task={{
+                              finding_id: `issue:${i.id}`,
+                              finding_type: i.source.toLowerCase(),
+                              title: `${i.title}${i.entity ? ` · ${i.entity}` : ''}`,
+                              severity: i.severity,
+                              risk_score: i.risk_score,
+                            }}
+                          />
+                        </div>
                       </td>
                     </tr>
                   );
@@ -244,6 +315,85 @@ const Issues = () => {
             </table>
           )}
         </>
+      ) : null}
+
+      {rxIssue ? (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4"
+          onClick={closeRx}
+        >
+          <div
+            className="bg-bg-card border border-bg-grid-border rounded-lg w-full max-w-[720px] max-h-[86vh] overflow-auto p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-2">
+              <div>
+                <div className="flex items-center gap-2 text-h5 text-text-input-value">
+                  <span className="flex items-center gap-1 text-accent-accent">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10z" />
+                    </svg>
+                    ThreatRx
+                  </span>
+                </div>
+                <div className="text-p5 text-gray-500 dark:text-gray-400 mt-1">
+                  AI remediation for <b className="text-text-input-value">{rxIssue.title}</b>
+                  {rxIssue.entity ? ` · ${rxIssue.entity}` : ''}
+                </div>
+              </div>
+              <button
+                onClick={closeRx}
+                className="text-gray-500 hover:text-text-input-value text-p2 leading-none"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            {rx.isLoading ? (
+              <div className="text-p4 py-10 text-center text-gray-500 dark:text-gray-400">
+                Generating remediation…
+              </div>
+            ) : null}
+            {rx.isError ? (
+              <div className="text-status-error text-p4 py-6">
+                Couldn&apos;t generate a fix. Configure a GenAI integration under Settings, or try
+                again.
+              </div>
+            ) : null}
+            {rx.data ? (
+              <>
+                <div className="flex items-center gap-2 mb-3">
+                  <span
+                    className={
+                      'text-p6 px-2 py-0.5 rounded ' +
+                      (rx.data.source === 'ai'
+                        ? 'bg-accent-accent/15 text-accent-accent'
+                        : 'bg-gray-500/15 text-gray-500 dark:text-gray-400')
+                    }
+                  >
+                    {rx.data.source === 'ai' ? 'AI-generated' : 'Template (connect a model for AI)'}
+                  </span>
+                  <button
+                    onClick={() => navigator.clipboard?.writeText(rx.data?.fix ?? '')}
+                    className="text-p6 px-2 py-0.5 rounded border border-bg-grid-border hover:bg-bg-page"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    onClick={() => rx.mutate(rxIssue)}
+                    className="text-p6 px-2 py-0.5 rounded border border-bg-grid-border hover:bg-bg-page"
+                  >
+                    Regenerate
+                  </button>
+                </div>
+                <div className="rounded bg-bg-page border border-bg-grid-border p-3">
+                  {renderFix(rx.data.fix)}
+                </div>
+              </>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </div>
   );

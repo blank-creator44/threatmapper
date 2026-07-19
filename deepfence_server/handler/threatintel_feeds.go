@@ -62,6 +62,7 @@ var feedSourceLabels = map[string]string{
 	"exploit-intel": "CISA KEV + VulnCheck KEV + EPSS",
 	"malware-intel": "abuse.ch (ThreatFox + MalwareBazaar)",
 	"recent-cves":   "CVE Program (real-time delta)",
+	"exploit-db":    "Exploit-DB (CVE-linked public exploits)",
 }
 
 func fetchFeedJSON(ctx context.Context, url string, out interface{}) error {

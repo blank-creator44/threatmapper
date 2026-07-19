@@ -106,9 +106,12 @@ func demoSeed(ctx context.Context, session neo4j.SessionWithContext) error {
 		return err
 	}
 
-	// account node
+	// account node — MUST set active (bool) + updated_at: the stock posture
+	// providers/accounts queries do an unchecked record.Values[..].(bool) on
+	// m.active and would panic if it were nil (breaks the main dashboard).
 	if err := run(`MERGE (n:CloudNode{node_id:$id}) SET n.demo_seed=true, n.node_name=$name,
-		n.cloud_provider='aws', n.account_id=$id`,
+		n.cloud_provider='aws', n.account_id=$id, n.active=true, n.updated_at=TIMESTAMP(),
+		n.cloud_compliance_latest_scan_id='', n.cloud_compliance_latest_scan_status=''`,
 		map[string]interface{}{"id": demoAccount, "name": "kyro9-demo (AWS)"}); err != nil {
 		return err
 	}

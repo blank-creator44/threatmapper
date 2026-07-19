@@ -15,9 +15,17 @@ type Policy = {
   enabled: boolean;
   builtin: boolean;
   check_kind: string;
+  rule_target: string;
+  rule_field: string;
+  rule_op: string;
+  rule_value: string;
 };
 type CheckKind = { kind: string; label: string };
-type ListResp = { policies: Policy[]; checks: CheckKind[] };
+type RuleField = { name: string; label: string; type: string };
+type RuleTarget = { key: string; label: string; fields: RuleField[] };
+type RuleOp = { op: string; label: string; value: 'none' | 'req' | 'num' };
+type RuleSchema = { targets: RuleTarget[]; operators: RuleOp[] };
+type ListResp = { policies: Policy[]; checks: CheckKind[]; rule_schema: RuleSchema };
 
 type EvalResult = {
   id: string;
@@ -95,20 +103,61 @@ const PolicyManagement = () => {
   const [category, setCategory] = useState('');
   const [severity, setSeverity] = useState('medium');
   const [checkKind, setCheckKind] = useState('');
+  const [evalMode, setEvalMode] = useState<'advisory' | 'check' | 'rule'>('advisory');
+  const [ruleTarget, setRuleTarget] = useState('');
+  const [ruleField, setRuleField] = useState('');
+  const [ruleOp, setRuleOp] = useState('');
+  const [ruleValue, setRuleValue] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [importMsg, setImportMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const evalById = new Map((evalData?.results ?? []).map((r) => [r.id, r]));
   const checks = data?.checks ?? [];
+  const ruleSchema = data?.rule_schema;
   const summary = evalData?.summary ?? {};
 
-  const createPolicy = () => {
-    if (!name.trim()) return;
-    upsert.mutate({ name, category, severity, check_kind: checkKind, enabled: true });
+  const curTarget = ruleSchema?.targets.find((t) => t.key === ruleTarget);
+  const curField = curTarget?.fields.find((f) => f.name === ruleField);
+  const curOp = ruleSchema?.operators.find((o) => o.op === ruleOp);
+  const needsValue = curOp?.value === 'req' || curOp?.value === 'num';
+
+  const resetForm = () => {
     setName('');
     setCategory('');
     setCheckKind('');
+    setRuleTarget('');
+    setRuleField('');
+    setRuleOp('');
+    setRuleValue('');
+  };
+
+  const ruleComplete =
+    !!ruleTarget && !!ruleField && !!ruleOp && (!needsValue || ruleValue.trim() !== '');
+  const canAdd =
+    !!name.trim() &&
+    !upsert.isLoading &&
+    (evalMode === 'advisory' ||
+      (evalMode === 'check' && !!checkKind) ||
+      (evalMode === 'rule' && ruleComplete));
+
+  const createPolicy = () => {
+    if (!canAdd) return;
+    const base = { name, category, severity, enabled: true };
+    const payload: Partial<Policy> =
+      evalMode === 'check'
+        ? { ...base, check_kind: checkKind }
+        : evalMode === 'rule'
+          ? {
+              ...base,
+              rule_target: ruleTarget,
+              rule_field: ruleField,
+              rule_op: ruleOp,
+              rule_value: ruleValue,
+            }
+          : base;
+    upsert.mutate(payload);
+    resetForm();
   };
 
   const toggleExpand = (id: string) => {
@@ -140,6 +189,10 @@ const PolicyManagement = () => {
         severity: p.severity,
         enabled: p.enabled,
         check_kind: p.check_kind,
+        rule_target: p.rule_target,
+        rule_field: p.rule_field,
+        rule_op: p.rule_op,
+        rule_value: p.rule_value,
       })),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -242,30 +295,123 @@ const PolicyManagement = () => {
           </select>
         </div>
         <div>
-          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">
-            Automated check (optional)
-          </div>
+          <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Evaluation</div>
           <select
-            value={checkKind}
-            onChange={(e) => setCheckKind(e.target.value)}
-            className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[260px]"
+            value={evalMode}
+            onChange={(e) => setEvalMode(e.target.value as 'advisory' | 'check' | 'rule')}
+            className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5"
           >
-            <option value="">Advisory (no automated check)</option>
-            {checks.map((c) => (
-              <option key={c.kind} value={c.kind}>
-                {c.label}
-              </option>
-            ))}
+            <option value="advisory">Advisory (catalog only)</option>
+            <option value="check">Built-in check</option>
+            <option value="rule">Custom rule</option>
           </select>
         </div>
+
+        {evalMode === 'check' ? (
+          <div>
+            <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Check</div>
+            <select
+              value={checkKind}
+              onChange={(e) => setCheckKind(e.target.value)}
+              className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[260px]"
+            >
+              <option value="">Select a check…</option>
+              {checks.map((c) => (
+                <option key={c.kind} value={c.kind}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {evalMode === 'rule' && ruleSchema ? (
+          <>
+            <div>
+              <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">When</div>
+              <select
+                value={ruleTarget}
+                onChange={(e) => {
+                  setRuleTarget(e.target.value);
+                  setRuleField('');
+                }}
+                className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[150px]"
+              >
+                <option value="">Resource…</option>
+                {ruleSchema.targets.map((t) => (
+                  <option key={t.key} value={t.key}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Field</div>
+              <select
+                value={ruleField}
+                onChange={(e) => setRuleField(e.target.value)}
+                disabled={!curTarget}
+                className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[170px] disabled:opacity-40"
+              >
+                <option value="">Field…</option>
+                {curTarget?.fields.map((f) => (
+                  <option key={f.name} value={f.name}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Condition</div>
+              <select
+                value={ruleOp}
+                onChange={(e) => setRuleOp(e.target.value)}
+                className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[140px]"
+              >
+                <option value="">Operator…</option>
+                {ruleSchema.operators.map((o) => (
+                  <option key={o.op} value={o.op}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {needsValue ? (
+              <div>
+                <div className="text-p6 text-gray-500 dark:text-gray-400 mb-1">Value</div>
+                <input
+                  value={ruleValue}
+                  onChange={(e) => setRuleValue(e.target.value)}
+                  placeholder={curField?.type === 'bool' ? 'true / false' : 'value'}
+                  className="bg-bg-page border border-bg-grid-border rounded px-2 py-1.5 text-p5 w-[130px]"
+                />
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
         <button
           onClick={createPolicy}
-          disabled={!name.trim() || upsert.isLoading}
+          disabled={!canAdd}
           className="px-3 py-1.5 rounded bg-accent-accent text-white text-p5 disabled:opacity-40"
         >
           Add policy
         </button>
       </div>
+
+      {evalMode === 'rule' && ruleComplete ? (
+        <div className="text-p6 text-gray-500 dark:text-gray-400 -mt-4 mb-7">
+          Rule: flag every <b>{curTarget?.label}</b> where <b>{curField?.label}</b>{' '}
+          {curOp?.label}
+          {needsValue ? (
+            <>
+              {' '}
+              <b>{ruleValue || '…'}</b>
+            </>
+          ) : null}
+          .
+        </div>
+      ) : null}
 
       {isLoading ? <div className="text-p3">Loading…</div> : null}
       {error ? <div className="text-status-error text-p3">Failed to load policies.</div> : null}

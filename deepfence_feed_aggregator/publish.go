@@ -55,7 +55,27 @@ const (
 	exploitIntelType = "exploit-intel"
 	malwareIntelType = "malware-intel"
 	recentCVEsType   = "recent-cves"
+	exploitDBType    = "exploit-db"
 )
+
+// ExploitDBEntry is one CVE-linked public exploit from Exploit-DB.
+type ExploitDBEntry struct {
+	ID          string   `json:"id"`
+	Description string   `json:"description"`
+	Type        string   `json:"type"`
+	Platform    string   `json:"platform"`
+	Date        string   `json:"date"`
+	CVEs        []string `json:"cves,omitempty"`
+}
+
+// ExploitDBBundle is the Exploit-DB public-exploit feed (CVE-linked entries).
+type ExploitDBBundle struct {
+	Type      string           `json:"type"`
+	Version   string           `json:"version"`
+	CreatedAt int64            `json:"created_at"`
+	Count     int              `json:"count"`
+	Entries   []ExploitDBEntry `json:"entries"`
+}
 
 // RecentCVEBundle is the near-real-time newly-published/updated CVE feed.
 type RecentCVEBundle struct {

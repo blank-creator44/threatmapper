@@ -269,6 +269,58 @@ func FetchThreatFoxIOCs(ctx context.Context, authKey string, days int) ([]IOC, e
 
 const cveListDeltaURL = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/delta.json"
 
+// Exploit-DB publishes a CSV index of all archived exploits; the `codes` column
+// carries CVE references. We keep only CVE-linked entries so the feed is a
+// bounded, cross-referenceable "which CVEs have a public exploit" map.
+const exploitDBURL = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
+
+func FetchExploitDB(ctx context.Context) ([]ExploitDBEntry, error) {
+	raw, err := httpGet(ctx, exploitDBURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	rd := csv.NewReader(bytes.NewReader(raw))
+	rd.FieldsPerRecord = -1
+	rows, err := rd.ReadAll()
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) < 2 {
+		return nil, fmt.Errorf("exploit-db: no rows")
+	}
+	idx := map[string]int{}
+	for i, h := range rows[0] {
+		idx[strings.TrimSpace(h)] = i
+	}
+	col := func(r []string, k string) string {
+		if j, ok := idx[k]; ok && j < len(r) {
+			return r[j]
+		}
+		return ""
+	}
+	out := []ExploitDBEntry{}
+	for _, r := range rows[1:] {
+		var cves []string
+		for _, tok := range strings.Split(col(r, "codes"), ";") {
+			tok = strings.TrimSpace(tok)
+			if strings.HasPrefix(tok, "CVE-") {
+				cves = append(cves, tok)
+			}
+		}
+		if len(cves) == 0 {
+			continue // only CVE-linked exploits
+		}
+		out = append(out, ExploitDBEntry{
+			ID: col(r, "id"), Description: col(r, "description"), Type: col(r, "type"),
+			Platform: col(r, "platform"), Date: col(r, "date_published"), CVEs: cves,
+		})
+		if len(out) >= 25000 {
+			break
+		}
+	}
+	return out, nil
+}
+
 // RecentCVE is one newly-published or recently-updated CVE.
 type RecentCVE struct {
 	CVE         string `json:"cve"`

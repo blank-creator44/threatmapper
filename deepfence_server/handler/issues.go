@@ -258,8 +258,10 @@ func collectAllIssues(ctx context.Context, session neo4j.SessionWithContext) []I
 				Entity: recStr(rec, "name"), Detail: recStr(rec, "malware"), RiskScore: 96}
 		})
 
-	// Vulnerabilities — scored, ranked by unified risk.
-	collect(`MATCH (v:Vulnerability) WHERE coalesce(v.df_risk_score,0) > 0
+	// Vulnerabilities — scored by unified risk when available, else surfaced by
+	// severity (real scan data often has no df_risk_score yet). Ranked risk-first.
+	collect(`MATCH (v:Vulnerability)
+		WHERE coalesce(v.df_risk_score,0) > 0 OR toLower(coalesce(v.cve_severity,'')) IN ['critical','high']
 		RETURN v.cve_id AS cve, coalesce(v.cve_severity,'medium') AS sev, coalesce(v.df_risk_score,0) AS risk
 		ORDER BY risk DESC LIMIT 50`, nil, func(rec *neo4j.Record) Issue {
 		return Issue{Source: "Vulnerability", Title: recStr(rec, "cve"), Severity: recStr(rec, "sev"),
@@ -291,8 +293,10 @@ func collectPolicyIssues(ctx context.Context, session neo4j.SessionWithContext) 
 	out := []Issue{}
 	res, err := session.Run(ctx, `
 		MATCH (p:SecurityPolicy)
-		WHERE coalesce(p.enabled,true)=true AND coalesce(p.check_kind,'')<>''
-		RETURN p.id AS id, coalesce(p.name,'') AS name, coalesce(p.severity,'medium') AS sev, p.check_kind AS kind`, nil)
+		WHERE coalesce(p.enabled,true)=true AND (coalesce(p.check_kind,'')<>'' OR coalesce(p.rule_target,'')<>'')
+		RETURN p.id AS id, coalesce(p.name,'') AS name, coalesce(p.severity,'medium') AS sev,
+		       coalesce(p.check_kind,'') AS kind, coalesce(p.rule_target,'') AS rt,
+		       coalesce(p.rule_field,'') AS rf, coalesce(p.rule_op,'') AS ro, coalesce(p.rule_value,'') AS rv`, nil)
 	if err != nil {
 		return out
 	}
@@ -301,21 +305,9 @@ func collectPolicyIssues(ctx context.Context, session neo4j.SessionWithContext) 
 		return out
 	}
 	for _, rec := range recs {
-		chk, ok := policyChecks[recStr(rec, "kind")]
-		if !ok {
-			continue
-		}
-		var scope, viol int64
-		if r := readSingle(ctx, session, chk.Scope); r != nil {
-			scope = ovInt(r, "c")
-		}
-		if scope == 0 {
-			continue // no in-scope assets — not a violation
-		}
-		if r := readSingle(ctx, session, chk.Violation); r != nil {
-			viol = ovInt(r, "c")
-		}
-		if viol == 0 {
+		status, _, viol, _ := evalPolicyGraph(ctx, session,
+			recStr(rec, "kind"), recStr(rec, "rt"), recStr(rec, "rf"), recStr(rec, "ro"), recStr(rec, "rv"))
+		if status != "fail" {
 			continue
 		}
 		sev := recStr(rec, "sev")

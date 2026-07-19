@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"sort"
+	"strconv"
 
 	"github.com/deepfence/ThreatMapper/deepfence_utils/directory"
 	"github.com/deepfence/ThreatMapper/deepfence_utils/log"
@@ -34,15 +35,21 @@ type SecurityPolicy struct {
 	Enabled     bool   `json:"enabled"`
 	Builtin     bool   `json:"builtin"`
 	CheckKind   string `json:"check_kind"`
+	// Custom-rule fields (used when CheckKind is empty) — a safe, whitelisted
+	// target/field/operator/value that Kyro9 compiles into a parameterized query.
+	RuleTarget string `json:"rule_target"`
+	RuleField  string `json:"rule_field"`
+	RuleOp     string `json:"rule_op"`
+	RuleValue  string `json:"rule_value"`
 }
 
 var builtinPolicies = []SecurityPolicy{
-	{"pol-no-public-s3", "No public S3 buckets", "Storage buckets must not be publicly readable or writable.", "Data Protection", "critical", true, true, "public_storage"},
-	{"pol-no-open-ingress", "No 0.0.0.0/0 ingress", "Security groups must not allow ingress from the entire internet.", "Network", "high", true, true, "open_ingress"},
-	{"pol-mfa-admins", "MFA required for admins", "All admin identities must have MFA enabled.", "Identity", "high", true, true, "admin_without_mfa"},
-	{"pol-encrypt-at-rest", "Encryption at rest", "Storage and databases must be encrypted at rest.", "Data Protection", "medium", true, true, "encryption_at_rest"},
-	{"pol-no-hardcoded-secrets", "No hardcoded secrets", "Code and IaC must not contain hardcoded credentials.", "AppSec", "critical", true, true, "hardcoded_secrets"},
-	{"pol-no-kev-exposed", "No internet-exposed KEV vulns", "Known-exploited CVEs must not exist on internet-facing assets.", "Vulnerability", "critical", true, true, "kev_exposed"},
+	{ID: "pol-no-public-s3", Name: "No public S3 buckets", Description: "Storage buckets must not be publicly readable or writable.", Category: "Data Protection", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "public_storage"},
+	{ID: "pol-no-open-ingress", Name: "No 0.0.0.0/0 ingress", Description: "Security groups must not allow ingress from the entire internet.", Category: "Network", Severity: "high", Enabled: true, Builtin: true, CheckKind: "open_ingress"},
+	{ID: "pol-mfa-admins", Name: "MFA required for admins", Description: "All admin identities must have MFA enabled.", Category: "Identity", Severity: "high", Enabled: true, Builtin: true, CheckKind: "admin_without_mfa"},
+	{ID: "pol-encrypt-at-rest", Name: "Encryption at rest", Description: "Storage and databases must be encrypted at rest.", Category: "Data Protection", Severity: "medium", Enabled: true, Builtin: true, CheckKind: "encryption_at_rest"},
+	{ID: "pol-no-hardcoded-secrets", Name: "No hardcoded secrets", Description: "Code and IaC must not contain hardcoded credentials.", Category: "AppSec", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "hardcoded_secrets"},
+	{ID: "pol-no-kev-exposed", Name: "No internet-exposed KEV vulns", Description: "Known-exploited CVEs must not exist on internet-facing assets.", Category: "Vulnerability", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "kev_exposed"},
 }
 
 // policyCheck is a curated, server-defined evaluator. We deliberately do NOT let
@@ -100,6 +107,72 @@ var policyChecks = map[string]policyCheck{
 		Violation: `MATCH (v:Vulnerability) WHERE coalesce(v.cisa_kev,false) OR coalesce(v.vulncheck_kev,false) RETURN count(v) AS c`,
 		Sample:    `MATCH (v:Vulnerability) WHERE coalesce(v.cisa_kev,false) OR coalesce(v.vulncheck_kev,false) RETURN coalesce(v.cve_id,'') AS name, coalesce(v.cve_severity,'') AS type LIMIT 25`,
 	},
+	"public_ip_exposure": {
+		Label:     "Resources with a public IP",
+		Scope:     `MATCH (r:CloudResource) RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.public_ip_address,'') <> '' RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.public_ip_address,'') <> '' RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"malware_detected": {
+		Label:     "Assets matching a malware IOC",
+		Scope:     `MATCH (r:CloudResource) RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.malware_ioc_match,false) = true RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.malware_ioc_match,false) = true RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"wildcard_permissions": {
+		Label:     "Identities with wildcard (*) permissions",
+		Scope:     `MATCH (i:CloudIAMIdentity) RETURN count(i) AS c`,
+		Violation: `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.has_wildcard,false) = true RETURN count(i) AS c`,
+		Sample:    `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.has_wildcard,false) = true RETURN coalesce(i.name,i.arn,'') AS name, coalesce(i.identity_type,'') AS type LIMIT 25`,
+	},
+	"toxic_identity": {
+		Label:     "Toxic identities (stacked risk)",
+		Scope:     `MATCH (i:CloudIAMIdentity) RETURN count(i) AS c`,
+		Violation: `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.toxic,false) = true RETURN count(i) AS c`,
+		Sample:    `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.toxic,false) = true RETURN coalesce(i.name,i.arn,'') AS name, coalesce(i.identity_type,'') AS type LIMIT 25`,
+	},
+	"inline_policies": {
+		Label:     "Directly-attached (inline) IAM policies",
+		Scope:     `MATCH (i:CloudIAMIdentity) RETURN count(i) AS c`,
+		Violation: `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.directly_attached,false) = true RETURN count(i) AS c`,
+		Sample:    `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.directly_attached,false) = true RETURN coalesce(i.name,i.arn,'') AS name, coalesce(i.identity_type,'') AS type LIMIT 25`,
+	},
+	"high_privilege_risk": {
+		Label:     "High CIEM-risk identities (score ≥ 70)",
+		Scope:     `MATCH (i:CloudIAMIdentity) WHERE i.ciem_risk_score IS NOT NULL RETURN count(i) AS c`,
+		Violation: `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.ciem_risk_score,0) >= 70 RETURN count(i) AS c`,
+		Sample:    `MATCH (i:CloudIAMIdentity) WHERE coalesce(i.ciem_risk_score,0) >= 70 RETURN coalesce(i.name,i.arn,'') AS name, coalesce(i.identity_type,'') AS type LIMIT 25`,
+	},
+	"ransomware_vuln": {
+		Label:     "Vulnerabilities linked to ransomware",
+		Scope:     `MATCH (v:Vulnerability) RETURN count(v) AS c`,
+		Violation: `MATCH (v:Vulnerability) WHERE coalesce(v.known_ransomware,false) = true RETURN count(v) AS c`,
+		Sample:    `MATCH (v:Vulnerability) WHERE coalesce(v.known_ransomware,false) = true RETURN coalesce(v.cve_id,'') AS name, coalesce(v.cve_severity,'') AS type LIMIT 25`,
+	},
+	"reachable_vuln": {
+		Label:     "Vulnerabilities on internet-reachable assets",
+		Scope:     `MATCH (v:Vulnerability) RETURN count(v) AS c`,
+		Violation: `MATCH (v:Vulnerability) WHERE coalesce(v.has_live_connection,false) = true RETURN count(v) AS c`,
+		Sample:    `MATCH (v:Vulnerability) WHERE coalesce(v.has_live_connection,false) = true RETURN coalesce(v.cve_id,'') AS name, coalesce(v.cve_severity,'') AS type LIMIT 25`,
+	},
+	"critical_vuln": {
+		Label:     "Critical-severity vulnerabilities",
+		Scope:     `MATCH (v:Vulnerability) RETURN count(v) AS c`,
+		Violation: `MATCH (v:Vulnerability) WHERE toLower(coalesce(v.cve_severity,'')) = 'critical' RETURN count(v) AS c`,
+		Sample:    `MATCH (v:Vulnerability) WHERE toLower(coalesce(v.cve_severity,'')) = 'critical' RETURN coalesce(v.cve_id,'') AS name, coalesce(v.cve_severity,'') AS type LIMIT 25`,
+	},
+	"high_risk_vuln": {
+		Label:     "High Kyro9-risk vulnerabilities (score ≥ 80)",
+		Scope:     `MATCH (v:Vulnerability) RETURN count(v) AS c`,
+		Violation: `MATCH (v:Vulnerability) WHERE coalesce(v.df_risk_score,0) >= 80 RETURN count(v) AS c`,
+		Sample:    `MATCH (v:Vulnerability) WHERE coalesce(v.df_risk_score,0) >= 80 RETURN coalesce(v.cve_id,'') AS name, coalesce(v.cve_severity,'') AS type LIMIT 25`,
+	},
+	"failing_critical_controls": {
+		Label:     "Failing critical compliance controls",
+		Scope:     `MATCH (c:CloudCompliance) RETURN count(c) AS c`,
+		Violation: `MATCH (c:CloudCompliance) WHERE coalesce(c.status,'') = 'alarm' AND toLower(coalesce(c.severity,'')) = 'critical' RETURN count(c) AS c`,
+		Sample:    `MATCH (c:CloudCompliance) WHERE coalesce(c.status,'') = 'alarm' AND toLower(coalesce(c.severity,'')) = 'critical' RETURN coalesce(c.title,c.control_id,'') AS name, coalesce(c.service,'') AS type LIMIT 25`,
+	},
 }
 
 // policyCheckCatalog is the sorted, UI-facing list of available check kinds.
@@ -116,6 +189,191 @@ func policyCheckCatalog() []map[string]string {
 	return out
 }
 
+// ---- Custom-rule builder ----------------------------------------------------
+// A custom policy is expressed as target/field/operator/value, all drawn from
+// the whitelists below. buildRuleQueries compiles that into a parameterized
+// Cypher query (value passed as a bind parameter, field/label from whitelist) so
+// users can author their own evaluated policies WITHOUT ever supplying raw Cypher.
+
+type ruleFieldDef struct{ Name, Label, Type string } // Type: bool | string | number
+
+type ruleTargetDef struct {
+	Label  string // neo4j node label
+	NameEx string // sample "name" expression
+	TypeEx string // sample "type" expression
+	Fields []ruleFieldDef
+}
+
+var ruleTargets = map[string]ruleTargetDef{
+	"cloud_resource": {"CloudResource", "coalesce(n.node_name,n.resource_id,n.node_id,'')", "coalesce(n.node_type,'')", []ruleFieldDef{
+		{"node_type", "Resource type", "string"},
+		{"is_encrypted", "Encrypted at rest", "bool"},
+		{"is_ingress_open", "Ingress open to internet", "bool"},
+		{"bucket_policy_is_public", "Publicly accessible bucket", "bool"},
+		{"public_ip_address", "Public IP address", "string"},
+		{"malware_ioc_match", "Malware IOC match", "bool"},
+		{"account_id", "Account ID", "string"},
+		{"cloud_region", "Region", "string"},
+	}},
+	"identity": {"CloudIAMIdentity", "coalesce(n.name,n.arn,'')", "coalesce(n.identity_type,'')", []ruleFieldDef{
+		{"is_admin", "Is admin", "bool"},
+		{"mfa_enabled", "MFA enabled", "bool"},
+		{"has_wildcard", "Has wildcard (*) permission", "bool"},
+		{"toxic", "Toxic combination", "bool"},
+		{"directly_attached", "Inline policy attached", "bool"},
+		{"ciem_risk_score", "CIEM risk score", "number"},
+		{"identity_type", "Identity type", "string"},
+	}},
+	"vulnerability": {"Vulnerability", "coalesce(n.cve_id,'')", "coalesce(n.cve_severity,'')", []ruleFieldDef{
+		{"cve_severity", "Severity", "string"},
+		{"cve_cvss_score", "CVSS score", "number"},
+		{"df_risk_score", "Kyro9 risk score", "number"},
+		{"epss_score", "EPSS score", "number"},
+		{"cisa_kev", "CISA KEV", "bool"},
+		{"vulncheck_kev", "VulnCheck KEV", "bool"},
+		{"known_ransomware", "Known ransomware", "bool"},
+		{"has_live_connection", "Reachable / live", "bool"},
+	}},
+	"secret": {"Secret", "coalesce(n.name,n.node_id,'')", "coalesce(n.level,'')", []ruleFieldDef{
+		{"level", "Severity level", "string"},
+		{"name", "Name", "string"},
+	}},
+	"compliance": {"CloudCompliance", "coalesce(n.title,n.control_id,'')", "coalesce(n.service,'')", []ruleFieldDef{
+		{"status", "Status (alarm/ok/info)", "string"},
+		{"severity", "Severity", "string"},
+		{"service", "Service", "string"},
+		{"compliance_check_type", "Framework", "string"},
+	}},
+}
+
+// ruleOperators: Value = none (no value input) | req (string) | num (number).
+var ruleOperators = []struct{ Op, Label, Value string }{
+	{"is_true", "is true", "none"},
+	{"is_false", "is false", "none"},
+	{"eq", "equals", "req"},
+	{"neq", "does not equal", "req"},
+	{"contains", "contains", "req"},
+	{"gt", "greater than", "num"},
+	{"gte", "at least", "num"},
+	{"lt", "less than", "num"},
+	{"lte", "at most", "num"},
+	{"exists", "is set", "none"},
+	{"not_exists", "is missing", "none"},
+}
+
+func ruleOpValid(op string) bool {
+	for _, o := range ruleOperators {
+		if o.Op == op {
+			return true
+		}
+	}
+	return false
+}
+
+func ruleFieldType(target, field string) (string, bool) {
+	t, ok := ruleTargets[target]
+	if !ok {
+		return "", false
+	}
+	for _, f := range t.Fields {
+		if f.Name == field {
+			return f.Type, true
+		}
+	}
+	return "", false
+}
+
+// buildRuleQueries validates a custom rule against the whitelists and returns
+// scope/violation/sample Cypher plus bind params. Never interpolates user input
+// except the whitelisted field/label; the value is always a bind parameter.
+func buildRuleQueries(target, field, op, value string) (scope, viol, sample string, params map[string]interface{}, err error) {
+	t, ok := ruleTargets[target]
+	if !ok {
+		return "", "", "", nil, fmt.Errorf("unknown rule target %q", target)
+	}
+	ftype, ok := ruleFieldType(target, field)
+	if !ok {
+		return "", "", "", nil, fmt.Errorf("unknown field %q for %q", field, target)
+	}
+	if !ruleOpValid(op) {
+		return "", "", "", nil, fmt.Errorf("unknown operator %q", op)
+	}
+	params = map[string]interface{}{}
+	prop := "n.`" + field + "`"
+	scopeCond := prop + " IS NOT NULL"
+	var cond string
+	switch op {
+	case "is_true":
+		cond = "coalesce(" + prop + ",false) = true"
+	case "is_false":
+		cond = "coalesce(" + prop + ",false) = false"
+	case "exists":
+		cond, scopeCond = prop+" IS NOT NULL", ""
+	case "not_exists":
+		cond, scopeCond = prop+" IS NULL", ""
+	case "eq", "neq":
+		symEq := map[string]string{"eq": "=", "neq": "<>"}[op]
+		switch ftype {
+		case "bool":
+			params["val"] = value == "true"
+			cond = "coalesce(" + prop + ",false) " + symEq + " $val"
+		case "number":
+			f, e := strconv.ParseFloat(value, 64)
+			if e != nil {
+				return "", "", "", nil, fmt.Errorf("value must be a number")
+			}
+			params["val"] = f
+			cond = prop + " " + symEq + " $val"
+		default:
+			params["val"] = value
+			cond = "toString(coalesce(" + prop + ",'')) " + symEq + " $val"
+		}
+	case "contains":
+		params["val"] = value
+		cond = "toLower(toString(coalesce(" + prop + ",''))) CONTAINS toLower($val)"
+	case "gt", "gte", "lt", "lte":
+		f, e := strconv.ParseFloat(value, 64)
+		if e != nil {
+			return "", "", "", nil, fmt.Errorf("value must be a number")
+		}
+		params["val"] = f
+		sym := map[string]string{"gt": ">", "gte": ">=", "lt": "<", "lte": "<="}[op]
+		cond = "coalesce(" + prop + ",0) " + sym + " $val"
+	}
+	label := t.Label
+	if scopeCond == "" {
+		scope = "MATCH (n:" + label + ") RETURN count(n) AS c"
+	} else {
+		scope = "MATCH (n:" + label + ") WHERE " + scopeCond + " RETURN count(n) AS c"
+	}
+	viol = "MATCH (n:" + label + ") WHERE " + cond + " RETURN count(n) AS c"
+	sample = "MATCH (n:" + label + ") WHERE " + cond + " RETURN " + t.NameEx + " AS name, " + t.TypeEx + " AS type LIMIT 25"
+	return
+}
+
+// ruleSchemaCatalog is the UI-facing description of targets, fields and operators
+// so the frontend can render the custom-rule builder.
+func ruleSchemaCatalog() map[string]interface{} {
+	order := []string{"cloud_resource", "identity", "vulnerability", "secret", "compliance"}
+	labels := map[string]string{
+		"cloud_resource": "Cloud resource", "identity": "Identity (IAM)",
+		"vulnerability": "Vulnerability", "secret": "Secret", "compliance": "Compliance control",
+	}
+	targets := []map[string]interface{}{}
+	for _, k := range order {
+		fields := []map[string]string{}
+		for _, f := range ruleTargets[k].Fields {
+			fields = append(fields, map[string]string{"name": f.Name, "label": f.Label, "type": f.Type})
+		}
+		targets = append(targets, map[string]interface{}{"key": k, "label": labels[k], "fields": fields})
+	}
+	ops := []map[string]string{}
+	for _, o := range ruleOperators {
+		ops = append(ops, map[string]string{"op": o.Op, "label": o.Label, "value": o.Value})
+	}
+	return map[string]interface{}{"targets": targets, "operators": ops}
+}
+
 // PolicyUpsertRequest creates or updates a policy.
 type PolicyUpsertRequest struct {
 	ID          string `json:"id"`
@@ -125,6 +383,10 @@ type PolicyUpsertRequest struct {
 	Severity    string `json:"severity"`
 	Enabled     bool   `json:"enabled"`
 	CheckKind   string `json:"check_kind"`
+	RuleTarget  string `json:"rule_target"`
+	RuleField   string `json:"rule_field"`
+	RuleOp      string `json:"rule_op"`
+	RuleValue   string `json:"rule_value"`
 }
 
 // PolicyDeleteRequest removes a custom policy.
@@ -172,7 +434,9 @@ func (h *Handler) ListPolicies(w http.ResponseWriter, r *http.Request) {
 		RETURN p.id AS id, coalesce(p.name,'') AS name, coalesce(p.description,'') AS description,
 		       coalesce(p.category,'') AS category, coalesce(p.severity,'') AS severity,
 		       coalesce(p.enabled,true) AS enabled, coalesce(p.builtin,false) AS builtin,
-		       coalesce(p.check_kind,'') AS check_kind
+		       coalesce(p.check_kind,'') AS check_kind,
+		       coalesce(p.rule_target,'') AS rule_target, coalesce(p.rule_field,'') AS rule_field,
+		       coalesce(p.rule_op,'') AS rule_op, coalesce(p.rule_value,'') AS rule_value
 		ORDER BY builtin DESC, name`, nil); err == nil {
 		if recs, err := res.Collect(ctx); err == nil {
 			for _, rec := range recs {
@@ -180,6 +444,8 @@ func (h *Handler) ListPolicies(w http.ResponseWriter, r *http.Request) {
 					ID: recStr(rec, "id"), Name: recStr(rec, "name"),
 					Description: recStr(rec, "description"), Category: recStr(rec, "category"),
 					Severity: recStr(rec, "severity"), CheckKind: recStr(rec, "check_kind"),
+					RuleTarget: recStr(rec, "rule_target"), RuleField: recStr(rec, "rule_field"),
+					RuleOp: recStr(rec, "rule_op"), RuleValue: recStr(rec, "rule_value"),
 				}
 				if v, ok := rec.Get("enabled"); ok {
 					p.Enabled, _ = v.(bool)
@@ -193,8 +459,9 @@ func (h *Handler) ListPolicies(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := httpext.JSON(w, http.StatusOK, map[string]interface{}{
-		"policies": policies,
-		"checks":   policyCheckCatalog(),
+		"policies":    policies,
+		"checks":      policyCheckCatalog(),
+		"rule_schema": ruleSchemaCatalog(),
 	}); err != nil {
 		log.Error().Msg(err.Error())
 	}
@@ -226,6 +493,13 @@ func (h *Handler) UpsertPolicy(w http.ResponseWriter, r *http.Request) {
 			h.respondError(&BadDecoding{fmt.Errorf("unknown check_kind %q", req.CheckKind)}, w)
 			return
 		}
+		// a curated check wins — clear any rule fields to avoid ambiguity
+		req.RuleTarget, req.RuleField, req.RuleOp, req.RuleValue = "", "", "", ""
+	} else if req.RuleTarget != "" || req.RuleField != "" || req.RuleOp != "" {
+		if _, _, _, _, err := buildRuleQueries(req.RuleTarget, req.RuleField, req.RuleOp, req.RuleValue); err != nil {
+			h.respondError(&BadDecoding{err}, w)
+			return
+		}
 	}
 	id := req.ID
 	if id == "" {
@@ -245,11 +519,13 @@ func (h *Handler) UpsertPolicy(w http.ResponseWriter, r *http.Request) {
 		MERGE (p:SecurityPolicy{id: $id})
 		ON CREATE SET p.created_at=TIMESTAMP(), p.builtin=false
 		SET p.name=$name, p.description=$description, p.category=$category,
-		    p.severity=$severity, p.enabled=$enabled, p.check_kind=$check_kind, p.updated_at=TIMESTAMP()`,
+		    p.severity=$severity, p.enabled=$enabled, p.check_kind=$check_kind,
+		    p.rule_target=$rt, p.rule_field=$rf, p.rule_op=$ro, p.rule_value=$rv, p.updated_at=TIMESTAMP()`,
 		map[string]interface{}{
 			"id": id, "name": req.Name, "description": req.Description,
 			"category": req.Category, "severity": req.Severity, "enabled": req.Enabled,
-			"check_kind": req.CheckKind,
+			"check_kind": req.CheckKind, "rt": req.RuleTarget, "rf": req.RuleField,
+			"ro": req.RuleOp, "rv": req.RuleValue,
 		}); err != nil {
 		log.Error().Msgf("upsert policy: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -319,57 +595,17 @@ func (h *Handler) EvaluatePolicies(w http.ResponseWriter, r *http.Request) {
 	session := nc.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeRead})
 	defer session.Close(ctx)
 
-	// load id/enabled/check_kind for all policies
-	type pol struct {
-		id, kind string
-		enabled  bool
-	}
-	pols := []pol{}
-	if res, err := session.Run(ctx, `
-		MATCH (p:SecurityPolicy)
-		RETURN p.id AS id, coalesce(p.enabled,true) AS enabled, coalesce(p.check_kind,'') AS check_kind
-		ORDER BY id`, nil); err == nil {
-		if recs, err := res.Collect(ctx); err == nil {
-			for _, rec := range recs {
-				p := pol{id: recStr(rec, "id"), kind: recStr(rec, "check_kind")}
-				if v, ok := rec.Get("enabled"); ok {
-					p.enabled, _ = v.(bool)
-				}
-				pols = append(pols, p)
-			}
-		}
-	}
+	// load every policy's evaluation inputs
+	pols := loadPolicyEvalInputs(ctx, session)
 
 	results := make([]PolicyEvalResult, 0, len(pols))
 	summary := map[string]int{"pass": 0, "fail": 0, "no_data": 0, "manual": 0, "disabled": 0}
 	for _, p := range pols {
 		res := PolicyEvalResult{ID: p.id, CheckKind: p.kind, Sample: []map[string]string{}}
-		switch {
-		case !p.enabled:
+		if !p.enabled {
 			res.Status = "disabled"
-		case p.kind == "":
-			res.Status = "manual"
-		default:
-			chk, ok := policyChecks[p.kind]
-			if !ok {
-				res.Status = "manual"
-				break
-			}
-			if rec := readSingle(ctx, session, chk.Scope); rec != nil {
-				res.Scope = ovInt(rec, "c")
-			}
-			if rec := readSingle(ctx, session, chk.Violation); rec != nil {
-				res.Violations = ovInt(rec, "c")
-			}
-			switch {
-			case res.Scope == 0:
-				res.Status = "no_data"
-			case res.Violations > 0:
-				res.Status = "fail"
-				res.Sample = policySample(ctx, session, chk.Sample)
-			default:
-				res.Status = "pass"
-			}
+		} else {
+			res.Status, res.Scope, res.Violations, res.Sample = evalPolicyGraph(ctx, session, p.kind, p.rt, p.rf, p.ro, p.rv)
 		}
 		summary[res.Status]++
 		results = append(results, res)
@@ -383,10 +619,85 @@ func (h *Handler) EvaluatePolicies(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// policySample runs a check's sample query and returns up to a few offending assets.
-func policySample(ctx context.Context, session neo4j.SessionWithContext, q string) []map[string]string {
+// policyEvalInput holds one policy's evaluation config.
+type policyEvalInput struct {
+	id, kind, rt, rf, ro, rv string
+	enabled                  bool
+}
+
+// loadPolicyEvalInputs reads id/enabled/check_kind + custom-rule fields for all policies.
+func loadPolicyEvalInputs(ctx context.Context, session neo4j.SessionWithContext) []policyEvalInput {
+	out := []policyEvalInput{}
+	res, err := session.Run(ctx, `
+		MATCH (p:SecurityPolicy)
+		RETURN p.id AS id, coalesce(p.enabled,true) AS enabled, coalesce(p.check_kind,'') AS check_kind,
+		       coalesce(p.rule_target,'') AS rt, coalesce(p.rule_field,'') AS rf,
+		       coalesce(p.rule_op,'') AS ro, coalesce(p.rule_value,'') AS rv
+		ORDER BY id`, nil)
+	if err != nil {
+		return out
+	}
+	recs, err := res.Collect(ctx)
+	if err != nil {
+		return out
+	}
+	for _, rec := range recs {
+		p := policyEvalInput{
+			id: recStr(rec, "id"), kind: recStr(rec, "check_kind"),
+			rt: recStr(rec, "rt"), rf: recStr(rec, "rf"),
+			ro: recStr(rec, "ro"), rv: recStr(rec, "rv"),
+		}
+		if v, ok := rec.Get("enabled"); ok {
+			p.enabled, _ = v.(bool)
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// evalPolicyGraph evaluates one enabled policy (curated check OR custom rule) and
+// returns its status + counts + sample offenders. Shared by the evaluate endpoint
+// and the Issues inbox so both see identical results.
+func evalPolicyGraph(ctx context.Context, session neo4j.SessionWithContext,
+	kind, rt, rf, ro, rv string) (status string, scope, viol int64, sample []map[string]string) {
+	sample = []map[string]string{}
+	var scopeQ, violQ, sampleQ string
+	var params map[string]interface{}
+	switch {
+	case kind != "":
+		chk, ok := policyChecks[kind]
+		if !ok {
+			return "manual", 0, 0, sample
+		}
+		scopeQ, violQ, sampleQ = chk.Scope, chk.Violation, chk.Sample
+	case rt != "" && rf != "" && ro != "":
+		var err error
+		scopeQ, violQ, sampleQ, params, err = buildRuleQueries(rt, rf, ro, rv)
+		if err != nil {
+			return "manual", 0, 0, sample
+		}
+	default:
+		return "manual", 0, 0, sample
+	}
+	if rec := readSingle2(ctx, session, scopeQ, params); rec != nil {
+		scope = ovInt(rec, "c")
+	}
+	if scope == 0 {
+		return "no_data", 0, 0, sample
+	}
+	if rec := readSingle2(ctx, session, violQ, params); rec != nil {
+		viol = ovInt(rec, "c")
+	}
+	if viol > 0 {
+		return "fail", scope, viol, policySample(ctx, session, sampleQ, params)
+	}
+	return "pass", scope, viol, sample
+}
+
+// policySample runs a sample query and returns up to a few offending assets.
+func policySample(ctx context.Context, session neo4j.SessionWithContext, q string, params map[string]interface{}) []map[string]string {
 	out := []map[string]string{}
-	res, err := session.Run(ctx, q, nil)
+	res, err := session.Run(ctx, q, params)
 	if err != nil {
 		return out
 	}
@@ -409,6 +720,10 @@ type ImportPolicyItem struct {
 	Severity    string `json:"severity"`
 	Enabled     *bool  `json:"enabled"`
 	CheckKind   string `json:"check_kind"`
+	RuleTarget  string `json:"rule_target"`
+	RuleField   string `json:"rule_field"`
+	RuleOp      string `json:"rule_op"`
+	RuleValue   string `json:"rule_value"`
 }
 
 // ImportPolicies bulk-creates/updates policies from a JSON document. It accepts
@@ -474,6 +789,12 @@ func (h *Handler) ImportPolicies(w http.ResponseWriter, r *http.Request) {
 				errs = append(errs, fmt.Sprintf("%s: unknown check_kind %q", label, it.CheckKind))
 				continue
 			}
+			it.RuleTarget, it.RuleField, it.RuleOp, it.RuleValue = "", "", "", ""
+		} else if it.RuleTarget != "" || it.RuleField != "" || it.RuleOp != "" {
+			if _, _, _, _, err := buildRuleQueries(it.RuleTarget, it.RuleField, it.RuleOp, it.RuleValue); err != nil {
+				errs = append(errs, fmt.Sprintf("%s: %v", label, err))
+				continue
+			}
 		}
 		id := it.ID
 		if id == "" {
@@ -488,11 +809,13 @@ func (h *Handler) ImportPolicies(w http.ResponseWriter, r *http.Request) {
 			MERGE (p:SecurityPolicy{id: $id})
 			ON CREATE SET p.created_at=TIMESTAMP(), p.builtin=false
 			SET p.name=$name, p.description=$description, p.category=$category,
-			    p.severity=$severity, p.enabled=$enabled, p.check_kind=$check_kind, p.updated_at=TIMESTAMP()`,
+			    p.severity=$severity, p.enabled=$enabled, p.check_kind=$check_kind,
+			    p.rule_target=$rt, p.rule_field=$rf, p.rule_op=$ro, p.rule_value=$rv, p.updated_at=TIMESTAMP()`,
 			map[string]interface{}{
 				"id": id, "name": it.Name, "description": it.Description,
 				"category": it.Category, "severity": sev, "enabled": enabled,
-				"check_kind": it.CheckKind,
+				"check_kind": it.CheckKind, "rt": it.RuleTarget, "rf": it.RuleField,
+				"ro": it.RuleOp, "rv": it.RuleValue,
 			}); err != nil {
 			errs = append(errs, fmt.Sprintf("%s: %v", label, err))
 			continue

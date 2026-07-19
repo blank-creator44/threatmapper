@@ -338,7 +338,13 @@ func searchCloudNode(ctx context.Context, filter SearchFilter, fw model.FetchWin
 	defer span.End()
 
 	res := []model.CloudNodeAccountInfo{}
-	cloudProvider := filter.Filters.ContainsFilter.FieldsValues["cloud_provider"][0].(string)
+	// guard: a cloud-account search must include a cloud_provider filter — without
+	// it, indexing [0] panics (500). Return an empty result instead of crashing.
+	cpVals := filter.Filters.ContainsFilter.FieldsValues["cloud_provider"]
+	if len(cpVals) == 0 {
+		return res, nil
+	}
+	cloudProvider, _ := cpVals[0].(string)
 	dummy := model.CloudNodeAccountInfo{
 		CloudProvider: cloudProvider,
 	}

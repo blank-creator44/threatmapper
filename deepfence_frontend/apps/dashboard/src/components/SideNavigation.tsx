@@ -64,6 +64,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/business-risk',
   },
   {
+    title: 'Cloud Cost',
+    Icon: PostureIcon,
+    to: '/cloud-cost',
+  },
+  {
     title: 'AI Auto-Fix',
     Icon: SecretsIcon,
     to: '/auto-fix',
@@ -124,11 +129,13 @@ const DefaultMenuItems: Array<MenuItem> = [
     subItems: [
       { title: 'Threat Intel', to: '/threat-intel' },
       { title: 'Intel Explorer', to: '/threat-intel-explorer' },
+      { title: 'Intel Sources', to: '/threat-intel-sources' },
       { title: 'Threat Hunting', to: '/threat-hunt' },
       { title: 'IOC Matches', to: '/ioc-matches' },
       { title: 'Runtime (CDR)', to: '/runtime' },
       { title: 'ATT&CK Coverage', to: '/attack-coverage' },
       { title: 'Investigation', to: '/investigation' },
+      { title: 'Pentest Mgmt', to: '/pentest' },
     ],
   },
   {
@@ -156,6 +163,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     title: 'Reports',
     Icon: IntegrationsIcon,
     to: '/reports',
+  },
+  {
+    title: 'Exec QBR',
+    Icon: IntegrationsIcon,
+    to: '/qbr',
   },
   {
     title: 'Integrations',

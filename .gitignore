@@ -74,3 +74,4 @@ deployment-scripts/.env
 deepfence_feed_aggregator/df_worker*
 
 deepfence_ciem_collector/ciem-collector*
+deepfence_feed_aggregator/deepfence_feed_aggregator

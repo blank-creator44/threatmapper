@@ -151,6 +151,27 @@ func runCycle(ctx context.Context, cfg Config) error {
 		log.Printf("published recent-cves: %d CVEs", len(recent))
 	}
 
+	// exploit-db feed (CVE-linked public exploits; no key needed)
+	edb, err := FetchExploitDB(ctx)
+	if err != nil {
+		log.Printf("exploit-db warning (continuing): %v", err)
+	} else {
+		eb := ExploitDBBundle{
+			Type: exploitDBType, Version: cfg.FeedVersion, CreatedAt: builtAt.Unix(),
+			Count: len(edb), Entries: edb,
+		}
+		ebRaw, err := json.Marshal(eb)
+		if err != nil {
+			return err
+		}
+		ee, err := uploadFeed(ctx, mc, cfg, exploitDBType, ebRaw, builtAt)
+		if err != nil {
+			return err
+		}
+		entries = append(entries, ee)
+		log.Printf("published exploit-db: %d CVE-linked exploits", len(edb))
+	}
+
 	if err := writeListing(ctx, mc, cfg, entries); err != nil {
 		return err
 	}

@@ -32,6 +32,9 @@ import { module as exposureManagement } from '@/features/exposure/pages/Exposure
 import { module as aiAnalyst } from '@/features/investigation/pages/AIAnalyst';
 import { module as investigation } from '@/features/investigation/pages/Investigation';
 import { module as businessRisk } from '@/features/exposure/pages/BusinessRisk';
+import { module as cloudCost } from '@/features/finops/pages/CloudCost';
+import { module as pentestManagement } from '@/features/pentest/pages/PentestManagement';
+import { module as qbr } from '@/features/qbr/pages/QBR';
 import { module as attackCoverage } from '@/features/toxic/pages/AttackCoverage';
 import { module as attackPaths } from '@/features/toxic/pages/AttackPaths';
 import { module as issues } from '@/features/toxic/pages/Issues';
@@ -50,6 +53,7 @@ import { module as remediationBoard } from '@/features/remediation/pages/Remedia
 import { module as securityOverview } from '@/features/security-overview/pages/SecurityOverview';
 import { module as iocMatches } from '@/features/threat-intel/pages/IOCMatchesView';
 import { module as threatIntelExplorer } from '@/features/threat-intel/pages/ThreatIntelExplorer';
+import { module as threatIntelSources } from '@/features/threat-intel/pages/ThreatIntelSources';
 import { module as threatIntel } from '@/features/threat-intel/pages/ThreatIntelView';
 import { module as dashboard } from '@/features/dashboard/pages/Dashboard';
 import { module as integrationsLayout } from '@/features/integrations/layouts/IntegrationsLayout';
@@ -249,6 +253,21 @@ export const privateRoutes: CustomRouteObject[] = [
         meta: { title: 'Business Risk' },
       },
       {
+        path: 'cloud-cost',
+        ...cloudCost,
+        meta: { title: 'Cloud Cost · FinOps' },
+      },
+      {
+        path: 'pentest',
+        ...pentestManagement,
+        meta: { title: 'Pentest Management' },
+      },
+      {
+        path: 'qbr',
+        ...qbr,
+        meta: { title: 'Quarterly Business Review' },
+      },
+      {
         path: 'auto-fix',
         ...autoFix,
         meta: { title: 'AI Auto-Fix' },
@@ -297,6 +316,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'threat-intel-explorer',
         ...threatIntelExplorer,
         meta: { title: 'Threat Intel Explorer' },
+      },
+      {
+        path: 'threat-intel-sources',
+        ...threatIntelSources,
+        meta: { title: 'Threat Intel Sources' },
       },
       {
         path: 'exposure',
