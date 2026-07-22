@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/deepfence/ThreatMapper/deepfence_utils/directory"
@@ -177,8 +178,8 @@ func (h *Handler) GetCloudTopology(w http.ResponseWriter, r *http.Request) {
 		       coalesce(r.bucket_policy_is_public,false) AS public_bucket,
 		       coalesce(r.is_encrypted,true) AS encrypted,
 		       coalesce(r.malware_ioc_match,false) AS ioc,
-		       coalesce(toString(r.vpc_security_group_ids),'') AS sg_ids_raw,
-		       coalesce(toString(r.security_groups),'') AS sgs_raw`, params)
+		       r.vpc_security_group_ids AS sg_ids_raw,
+		       r.security_groups AS sgs_raw`, params)
 	if err != nil {
 		log.Warn().Msgf("cloud-topology query: %v", err)
 		_ = httpext.JSON(w, http.StatusOK, resp)
@@ -205,7 +206,7 @@ func (h *Handler) GetCloudTopology(w http.ResponseWriter, r *http.Request) {
 			publicIP: recStr(rec, "public_ip"), privateIP: recStr(rec, "private_ip"),
 			instType:    recStr(rec, "instance_type"),
 			openIngress: oi, publicBucket: pb, ioc: ioc, encrypted: enc,
-			sgIDsRaw: recStr(rec, "sg_ids_raw"), sgsRaw: recStr(rec, "sgs_raw"),
+			sgIDsRaw: recToStr(rec, "sg_ids_raw"), sgsRaw: recToStr(rec, "sgs_raw"),
 		}
 		if row.id == "" {
 			continue
@@ -394,6 +395,33 @@ func (h *Handler) GetCloudTopology(w http.ResponseWriter, r *http.Request) {
 	if len(resp.Elements.Nodes) > topoNodeCap {
 		resp.Elements.Nodes = resp.Elements.Nodes[:topoNodeCap]
 		resp.Truncated = true
+		// keep the payload internally consistent: drop edges/paths that reference culled nodes.
+		alive := make(map[string]bool, len(resp.Elements.Nodes))
+		for _, n := range resp.Elements.Nodes {
+			alive[n.Data.ID] = true
+		}
+		keptEdges := resp.Elements.Edges[:0]
+		for _, e := range resp.Elements.Edges {
+			if alive[e.Data.Source] && alive[e.Data.Target] {
+				keptEdges = append(keptEdges, e)
+			}
+		}
+		resp.Elements.Edges = keptEdges
+		keptPaths := resp.Paths[:0]
+		for _, p := range resp.Paths {
+			ok := true
+			for _, id := range p.Nodes {
+				if id != "internet" && !alive[id] {
+					ok = false
+					break
+				}
+			}
+			if ok {
+				keptPaths = append(keptPaths, p)
+			}
+		}
+		resp.Paths = keptPaths
+		resp.Stats["attack_paths"] = len(resp.Paths)
 	}
 
 	if err := httpext.JSON(w, http.StatusOK, resp); err != nil {
@@ -403,7 +431,9 @@ func (h *Handler) GetCloudTopology(w http.ResponseWriter, r *http.Request) {
 
 // buildTopoAttackPaths derives Internet → exposed compute/LB → sensitive-store chains and
 // adds a red "attack" lateral edge for each. Severity is critical when the target is
-// unencrypted / IOC-hit, else high. Capped to keep the map readable.
+// unencrypted / IOC-hit, else high. Candidates are bucketed by VPC and security group
+// (so it is not O(n²)), then sorted deterministically (critical first) before the cap —
+// so identical data yields identical, stable output and the worst paths survive truncation.
 func buildTopoAttackPaths(
 	rowByID map[string]topoRawResource,
 	sgIDsByID map[string][]string,
@@ -411,61 +441,86 @@ func buildTopoAttackPaths(
 	addEdge func(src, tgt, typ, label string) string,
 ) []TopoAttackPath {
 	const maxPaths = 60
-	paths := []TopoAttackPath{}
-	seen := map[string]bool{}
 
 	isExposed := func(r topoRawResource) bool {
 		return r.publicIP != "" || r.publicBucket || r.openIngress
 	}
-	sharesSG := func(a, b string) bool {
-		as := sgIDsByID[a]
-		if len(as) == 0 {
-			return false
+
+	// precompute each node's SG set once; bucket sensitive targets by VPC and by SG.
+	sgSet := map[string]map[string]bool{}
+	for id, list := range sgIDsByID {
+		s := map[string]bool{}
+		for _, x := range list {
+			s[x] = true
 		}
-		set := map[string]bool{}
-		for _, s := range as {
-			set[s] = true
-		}
-		for _, s := range sgIDsByID[b] {
-			if set[s] {
-				return true
-			}
-		}
-		return false
+		sgSet[id] = s
 	}
+	targetsByVPC := map[string][]string{}
+	targetsBySG := map[string][]string{}
+	for id, r := range rowByID {
+		tt := topoType(r.ntype)
+		if tt != "rds" && tt != "storage" {
+			continue
+		}
+		if r.vpcID != "" {
+			targetsByVPC[r.vpcID] = append(targetsByVPC[r.vpcID], id)
+		}
+		for x := range sgSet[id] {
+			targetsBySG[x] = append(targetsBySG[x], id)
+		}
+	}
+
+	type cand struct {
+		eid, tid, sev, reason string
+		critical              bool
+	}
+	cands := []cand{}
+	seen := map[string]bool{}
 
 	for eid, e := range rowByID {
 		et := topoType(e.ntype)
 		if (et != "ec2" && et != "elb") || !isExposed(e) {
 			continue
 		}
-		for tid, t := range rowByID {
-			if tid == eid {
+		// candidate targets: same-VPC ∪ shares-a-SG (deduped)
+		candSet := map[string]bool{}
+		if e.vpcID != "" {
+			for _, t := range targetsByVPC[e.vpcID] {
+				candSet[t] = true
+			}
+		}
+		for x := range sgSet[eid] {
+			for _, t := range targetsBySG[x] {
+				candSet[t] = true
+			}
+		}
+		for tid := range candSet {
+			if tid == eid || seen[eid+">"+tid] {
 				continue
 			}
+			seen[eid+">"+tid] = true
+			t := rowByID[tid]
 			tt := topoType(t.ntype)
-			if tt != "rds" && tt != "storage" {
-				continue
+
+			shared := false
+			for x := range sgSet[eid] {
+				if sgSet[tid][x] {
+					shared = true
+					break
+				}
 			}
-			shared := sharesSG(eid, tid)
 			sameVPC := e.vpcID != "" && e.vpcID == t.vpcID
 			if !shared && !sameVPC {
 				continue
 			}
-			key := eid + ">" + tid
-			if seen[key] {
-				continue
-			}
-			seen[key] = true
 
-			sev := "high"
-			flags := []string{}
+			sev, critical, flags := "high", false, []string{}
 			if !t.encrypted {
-				sev = "critical"
+				sev, critical = "critical", true
 				flags = append(flags, "unencrypted")
 			}
 			if t.ioc {
-				sev = "critical"
+				sev, critical = "critical", true
 				flags = append(flags, "malware IOC")
 			}
 			via := "same VPC"
@@ -476,25 +531,63 @@ func buildTopoAttackPaths(
 			if len(flags) > 0 {
 				reason += " (" + strings.Join(flags, ", ") + ")"
 			}
-
-			lateral := addEdge(eid, tid, "attack", "reachable")
-			edges := []string{}
-			if ex := exposureEdge[eid]; ex != "" {
-				edges = append(edges, ex)
-			}
-			if lateral != "" {
-				edges = append(edges, lateral)
-			}
-			paths = append(paths, TopoAttackPath{
-				ID: "ap-" + toStrLen(len(paths)+1), Severity: sev, Reason: reason,
-				Nodes: []string{"internet", eid, tid}, Edges: edges,
-			})
-			if len(paths) >= maxPaths {
-				return paths
-			}
+			cands = append(cands, cand{eid: eid, tid: tid, sev: sev, reason: reason, critical: critical})
 		}
 	}
+
+	// deterministic order: critical first, then by (eid, tid) so output is stable across requests.
+	sort.Slice(cands, func(i, j int) bool {
+		if cands[i].critical != cands[j].critical {
+			return cands[i].critical
+		}
+		if cands[i].eid != cands[j].eid {
+			return cands[i].eid < cands[j].eid
+		}
+		return cands[i].tid < cands[j].tid
+	})
+	if len(cands) > maxPaths {
+		cands = cands[:maxPaths]
+	}
+
+	paths := make([]TopoAttackPath, 0, len(cands))
+	for i, c := range cands {
+		lateral := addEdge(c.eid, c.tid, "attack", "reachable")
+		edges := []string{}
+		if ex := exposureEdge[c.eid]; ex != "" {
+			edges = append(edges, ex)
+		}
+		if lateral != "" {
+			edges = append(edges, lateral)
+		}
+		paths = append(paths, TopoAttackPath{
+			ID: "ap-" + toStrLen(i+1), Severity: c.sev, Reason: c.reason,
+			Nodes: []string{"internet", c.eid, c.tid}, Edges: edges,
+		})
+	}
 	return paths
+}
+
+// recToStr reads a property that may be a JSON string OR a native Neo4j list, returning a
+// string safe to regex over. Avoids toString() in Cypher which errors on list values.
+func recToStr(rec *neo4j.Record, key string) string {
+	v, ok := rec.Get(key)
+	if !ok || v == nil {
+		return ""
+	}
+	switch t := v.(type) {
+	case string:
+		return t
+	case []interface{}:
+		parts := make([]string, 0, len(t))
+		for _, e := range t {
+			if s, ok := e.(string); ok {
+				parts = append(parts, s)
+			}
+		}
+		return strings.Join(parts, " ")
+	default:
+		return ""
+	}
 }
 
 // extractSGIDs pulls distinct sg-… identifiers out of the two stringified-JSON fields.
