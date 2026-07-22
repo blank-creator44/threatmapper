@@ -33,6 +33,7 @@ import { module as aiAnalyst } from '@/features/investigation/pages/AIAnalyst';
 import { module as investigation } from '@/features/investigation/pages/Investigation';
 import { module as businessRisk } from '@/features/exposure/pages/BusinessRisk';
 import { module as cloudCost } from '@/features/finops/pages/CloudCost';
+import { module as dataFlow } from '@/features/dataflow/pages/DataFlow';
 import { module as pentestManagement } from '@/features/pentest/pages/PentestManagement';
 import { module as qbr } from '@/features/qbr/pages/QBR';
 import { module as attackCoverage } from '@/features/toxic/pages/AttackCoverage';
@@ -256,6 +257,11 @@ export const privateRoutes: CustomRouteObject[] = [
         path: 'cloud-cost',
         ...cloudCost,
         meta: { title: 'Cloud Cost · FinOps' },
+      },
+      {
+        path: 'data-flow',
+        ...dataFlow,
+        meta: { title: 'Data Flow · Cloud Topology' },
       },
       {
         path: 'pentest',

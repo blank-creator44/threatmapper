@@ -69,6 +69,11 @@ const DefaultMenuItems: Array<MenuItem> = [
     to: '/cloud-cost',
   },
   {
+    title: 'Data Flow',
+    Icon: TopologyIcon,
+    to: '/data-flow',
+  },
+  {
     title: 'AI Auto-Fix',
     Icon: SecretsIcon,
     to: '/auto-fix',

@@ -352,6 +352,7 @@ func SetupRoutes(r *chi.Mux, serverPort string, serveOpenapiDocs bool, ingestC c
 				r.Post("/ai-autofix", dfHandler.AuthHandler(ResourceIntegration, PermissionRead, dfHandler.GenerateRemediation))
 				r.Post("/business-risk", dfHandler.GetBusinessRisk)
 				r.Post("/cloud-cost", dfHandler.GetCloudCost)
+				r.Post("/cloud-topology", dfHandler.GetCloudTopology)
 				r.Post("/qbr", dfHandler.GetQBR)
 				r.Post("/pentest/list", dfHandler.ListPentestFindings)
 				r.Post("/pentest/upsert", dfHandler.AuthHandler(ResourceSettings, PermissionWrite, dfHandler.UpsertPentestFinding))

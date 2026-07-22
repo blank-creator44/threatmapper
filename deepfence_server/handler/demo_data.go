@@ -181,39 +181,56 @@ func demoResources() []map[string]interface{} {
 	}
 	P := func(m map[string]interface{}) map[string]interface{} { return m }
 
-	// storage — 2 public, 1 unencrypted
+	// --- topology linkage (so the Data-Flow map renders VPC→Subnet→resource + SG membership) ---
+	const vpcProd, vpcStg = "vpc-prod-01", "vpc-staging-01"
+	const subPub, subPriv, subStg = "subnet-pub-1a", "subnet-priv-1a", "subnet-stg-1a"
+	// helper: merge topology fields into a resource's extra map
+	T := func(vpc, subnet, sgJSON string, m map[string]interface{}) map[string]interface{} {
+		if vpc != "" {
+			m["vpc_id"] = vpc
+		}
+		if subnet != "" {
+			m["subnet_id"] = subnet
+		}
+		if sgJSON != "" {
+			m["vpc_security_group_ids"] = sgJSON
+		}
+		return m
+	}
+
+	// storage — 2 public, 1 unencrypted (S3 is regional: no VPC)
 	add("s3-prod-backups", "prod-backups", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "is_encrypted": false}))
 	add("s3-public-web-assets", "public-web-assets", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "malware_ioc_match": true}))
 	add("s3-app-logs", "app-logs", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": false}))
 	add("s3-terraform-state", "terraform-state", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": true}))
-	// compute — 3 public IPs
-	add("i-0a1b2c3web01", "web-01", "aws_ec2_instance", P(map[string]interface{}{"public_ip_address": "52.14.22.9"}))
-	add("i-0a1b2c3web02", "web-02", "aws_ec2_instance", P(map[string]interface{}{"public_ip_address": "52.14.22.10"}))
-	add("i-0a1b2c3bastion", "bastion", "aws_ec2_instance", P(map[string]interface{}{"public_ip_address": "3.88.140.2", "malware_ioc_match": true}))
-	add("i-0a1b2c3app01", "app-01", "aws_ec2_instance", P(map[string]interface{}{}))
-	add("i-0a1b2c3app02", "app-02", "aws_ec2_instance", P(map[string]interface{}{}))
-	// databases — 2 unencrypted
-	add("db-prod-orders", "prod-orders", "aws_rds_db_instance", P(map[string]interface{}{"is_encrypted": false}))
-	add("db-prod-users", "prod-users", "aws_rds_db_instance", P(map[string]interface{}{"is_encrypted": false}))
-	add("db-analytics", "analytics", "aws_rds_db_instance", P(map[string]interface{}{"is_encrypted": true}))
-	// security groups — 2 open ingress
-	add("sg-web-public", "web-public", "aws_vpc_security_group", P(map[string]interface{}{"is_ingress_open": true}))
-	add("sg-ssh-any", "ssh-any", "aws_vpc_security_group", P(map[string]interface{}{"is_ingress_open": true}))
-	add("sg-internal", "internal", "aws_vpc_security_group", P(map[string]interface{}{"is_ingress_open": false}))
-	// volumes — unencrypted
-	add("vol-0f1prod01", "prod-vol-01", "aws_ebs_volume", P(map[string]interface{}{"is_encrypted": false}))
-	add("vol-0f1prod02", "prod-vol-02", "aws_ebs_volume", P(map[string]interface{}{"is_encrypted": true}))
-	// serverless / misc
-	add("fn-image-resize", "image-resize", "aws_lambda_function", P(map[string]interface{}{}))
-	add("fn-auth-callback", "auth-callback", "aws_lambda_function", P(map[string]interface{}{}))
-	add("elb-public-api", "public-api", "aws_elb_application_load_balancer", P(map[string]interface{}{"public_ip_address": "34.201.9.44"}))
+	// compute — public web tier in the public subnet, app tier in the private subnet
+	add("i-0a1b2c3web01", "web-01", "aws_ec2_instance", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "52.14.22.9"}))
+	add("i-0a1b2c3web02", "web-02", "aws_ec2_instance", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "52.14.22.10"}))
+	add("i-0a1b2c3bastion", "bastion", "aws_ec2_instance", T(vpcProd, subPub, `["sg-ssh-any"]`, map[string]interface{}{"public_ip_address": "3.88.140.2", "malware_ioc_match": true}))
+	add("i-0a1b2c3app01", "app-01", "aws_ec2_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"private_ip_address": "10.0.2.11"}))
+	add("i-0a1b2c3app02", "app-02", "aws_ec2_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"private_ip_address": "10.0.2.12"}))
+	// databases — in the private subnet, reached from the app SG
+	add("db-prod-orders", "prod-orders", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false}))
+	add("db-prod-users", "prod-users", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false}))
+	add("db-analytics", "analytics", "aws_rds_db_instance", T(vpcStg, subStg, `["sg-internal"]`, map[string]interface{}{"is_encrypted": true}))
+	// security groups — 2 open ingress (belong to the prod VPC)
+	add("sg-web-public", "web-public", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-web-public"}))
+	add("sg-ssh-any", "ssh-any", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-ssh-any"}))
+	add("sg-internal", "internal", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": false, "group_id": "sg-internal"}))
+	// volumes — attached to prod instances (private subnet)
+	add("vol-0f1prod01", "prod-vol-01", "aws_ebs_volume", T(vpcProd, subPriv, "", map[string]interface{}{"is_encrypted": false}))
+	add("vol-0f1prod02", "prod-vol-02", "aws_ebs_volume", T(vpcProd, subPriv, "", map[string]interface{}{"is_encrypted": true}))
+	// serverless / misc — lambdas VPC-attached to the private subnet
+	add("fn-image-resize", "image-resize", "aws_lambda_function", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{}))
+	add("fn-auth-callback", "auth-callback", "aws_lambda_function", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{}))
+	add("elb-public-api", "public-api", "aws_elb_application_load_balancer", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "34.201.9.44"}))
 	add("ecr-app-images", "app-images", "aws_ecr_repository", P(map[string]interface{}{}))
 	add("kms-prod-key", "prod-key", "aws_kms_key", P(map[string]interface{}{}))
 	add("sqs-jobs", "jobs", "aws_sqs_queue", P(map[string]interface{}{}))
 	add("sns-alerts", "alerts", "aws_sns_topic", P(map[string]interface{}{}))
 	add("dynamodb-sessions", "sessions", "aws_dynamodb_table", P(map[string]interface{}{"is_encrypted": true}))
-	add("efs-shared", "shared", "aws_efs_file_system", P(map[string]interface{}{"is_encrypted": false}))
-	add("redshift-warehouse", "warehouse", "aws_redshift_cluster", P(map[string]interface{}{"public_ip_address": "18.2.14.7", "is_encrypted": false}))
+	add("efs-shared", "shared", "aws_efs_file_system", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false}))
+	add("redshift-warehouse", "warehouse", "aws_redshift_cluster", T(vpcStg, subStg, `["sg-internal"]`, map[string]interface{}{"public_ip_address": "18.2.14.7", "is_encrypted": false}))
 	add("cloudfront-cdn", "cdn", "aws_cloudfront_distribution", P(map[string]interface{}{}))
 	return out
 }
