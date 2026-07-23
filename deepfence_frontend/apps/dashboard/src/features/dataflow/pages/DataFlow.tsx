@@ -22,7 +22,14 @@ type NodeData = {
   details: Record<string, string>;
 };
 type EdgeData = { id: string; source: string; target: string; label?: string; type: string };
-type AttackPath = { id: string; severity: string; reason: string; nodes: string[]; edges: string[] };
+type AttackPath = {
+  id: string;
+  severity: string;
+  confidence: string; // verified (real open security-group rule) | heuristic (co-location only)
+  reason: string;
+  nodes: string[];
+  edges: string[];
+};
 type Resp = {
   elements: { nodes: { data: NodeData }[]; edges: { data: EdgeData }[] };
   stats: Record<string, number>;
@@ -795,6 +802,11 @@ const DataFlow = () => {
                           >
                             {(p.severity || '?')[0].toUpperCase()}
                           </span>
+                          {p.confidence === 'verified' ? (
+                            <span className="mr-1" style={{ color: '#34d399' }} title="Confirmed by a real security-group rule">
+                              ✓ verified
+                            </span>
+                          ) : null}
                           {p.reason}
                         </button>
                       ))}
@@ -864,6 +876,23 @@ const DataFlow = () => {
                     >
                       {p.severity.toUpperCase()}
                     </span>
+                    {p.confidence === 'verified' ? (
+                      <span
+                        className="text-p6 px-1.5 py-0.5 rounded inline-block mb-1 ml-1"
+                        style={{ background: '#065f46', color: '#6ee7b7', fontWeight: 600 }}
+                        title="Confirmed by a real, open security-group rule — not inferred"
+                      >
+                        ✓ VERIFIED
+                      </span>
+                    ) : (
+                      <span
+                        className="text-p6 px-1.5 py-0.5 rounded inline-block mb-1 ml-1"
+                        style={{ background: '#1e293b', color: '#94a3b8', fontWeight: 600 }}
+                        title="Inferred from same-VPC / shared-security-group co-location — not confirmed by an SG rule"
+                      >
+                        HEURISTIC
+                      </span>
+                    )}
                     <div className="text-p6 text-text-text-and-icon leading-snug">{p.reason}</div>
                   </button>
                 ))}

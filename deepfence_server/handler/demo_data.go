@@ -217,6 +217,20 @@ func demoResources() []map[string]interface{} {
 	add("sg-web-public", "web-public", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-web-public"}))
 	add("sg-ssh-any", "ssh-any", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-ssh-any"}))
 	add("sg-internal", "internal", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": false, "group_id": "sg-internal"}))
+	// security-group RULES (aws_vpc_security_group_rule) — real port/protocol/cidr data,
+	// so Data-Flow's VERIFIED-exposure detection has something genuine to find. sg-internal
+	// deliberately gets NO 0.0.0.0/0 rule, so the private tier stays HEURISTIC-only, not
+	// verified — the honest, realistic outcome for a properly-segmented private subnet.
+	addRule := func(id, groupID string, fromPort, toPort int64, proto, cidr string) {
+		add(id, id, "aws_vpc_security_group_rule", map[string]interface{}{
+			"group_id": groupID, "from_port": fromPort, "to_port": toPort,
+			"ip_protocol": proto, "cidr_ipv4": cidr, "is_egress": false,
+		})
+	}
+	addRule("sgr-web-http", "sg-web-public", 80, 80, "tcp", "0.0.0.0/0")
+	addRule("sgr-web-https", "sg-web-public", 443, 443, "tcp", "0.0.0.0/0")
+	addRule("sgr-ssh-any", "sg-ssh-any", 22, 22, "tcp", "0.0.0.0/0")
+	addRule("sgr-internal-vpc", "sg-internal", 0, 65535, "tcp", "10.0.0.0/16")
 	// volumes — attached to prod instances (private subnet)
 	add("vol-0f1prod01", "prod-vol-01", "aws_ebs_volume", T(vpcProd, subPriv, "", map[string]interface{}{"is_encrypted": false}))
 	add("vol-0f1prod02", "prod-vol-02", "aws_ebs_volume", T(vpcProd, subPriv, "", map[string]interface{}{"is_encrypted": true}))

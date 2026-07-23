@@ -53,6 +53,11 @@ type CloudResource struct {
 	PublicAccess                   string           `json:"public_access,omitempty"`
 	GroupID                        string           `json:"group_id,omitempty"`
 	CidrIpv4                       string           `json:"cidr_ipv4,omitempty"`
+	CidrIpv6                       string           `json:"cidr_ipv6,omitempty"`
+	FromPort                       *int64           `json:"from_port,omitempty"`
+	ToPort                         *int64           `json:"to_port,omitempty"`
+	IPProtocol                     string           `json:"ip_protocol,omitempty"`
+	SecurityGroupRuleID            string           `json:"security_group_rule_id,omitempty"`
 	PublicNetworkAccess            string           `json:"public_network_access,omitempty"`
 	StorageAccountName             string           `json:"storage_account_name,omitempty"`
 	IamInstanceProfileArn          string           `json:"iam_instance_profile_arn,omitempty"`
