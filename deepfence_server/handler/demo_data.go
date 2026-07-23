@@ -198,11 +198,11 @@ func demoResources() []map[string]interface{} {
 		return m
 	}
 
-	// storage — 2 public, 1 unencrypted (S3 is regional: no VPC)
-	add("s3-prod-backups", "prod-backups", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "is_encrypted": false}))
-	add("s3-public-web-assets", "public-web-assets", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "malware_ioc_match": true}))
-	add("s3-app-logs", "app-logs", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": false}))
-	add("s3-terraform-state", "terraform-state", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": true}))
+	// storage — 2 public, 1 unencrypted, most without versioning (S3 is regional: no VPC)
+	add("s3-prod-backups", "prod-backups", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "is_encrypted": false, "versioning_enabled": false}))
+	add("s3-public-web-assets", "public-web-assets", "aws_s3_bucket", P(map[string]interface{}{"bucket_policy_is_public": true, "malware_ioc_match": true, "versioning_enabled": false}))
+	add("s3-app-logs", "app-logs", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": false, "versioning_enabled": false}))
+	add("s3-terraform-state", "terraform-state", "aws_s3_bucket", P(map[string]interface{}{"is_encrypted": true, "versioning_enabled": true}))
 	// compute — public web tier in the public subnet, app tier in the private subnet
 	add("i-0a1b2c3web01", "web-01", "aws_ec2_instance", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "52.14.22.9"}))
 	add("i-0a1b2c3web02", "web-02", "aws_ec2_instance", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "52.14.22.10"}))
@@ -210,9 +210,11 @@ func demoResources() []map[string]interface{} {
 	add("i-0a1b2c3app01", "app-01", "aws_ec2_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"private_ip_address": "10.0.2.11"}))
 	add("i-0a1b2c3app02", "app-02", "aws_ec2_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"private_ip_address": "10.0.2.12"}))
 	// databases — in the private subnet, reached from the app SG
-	add("db-prod-orders", "prod-orders", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false}))
-	add("db-prod-users", "prod-users", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false}))
-	add("db-analytics", "analytics", "aws_rds_db_instance", T(vpcStg, subStg, `["sg-internal"]`, map[string]interface{}{"is_encrypted": true}))
+	add("db-prod-orders", "prod-orders", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false, "storage_encrypted": false, "publicly_accessible": false, "engine": "postgres"}))
+	add("db-prod-users", "prod-users", "aws_rds_db_instance", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{"is_encrypted": false, "storage_encrypted": false, "publicly_accessible": false, "engine": "mysql"}))
+	add("db-analytics", "analytics", "aws_rds_db_instance", T(vpcStg, subStg, `["sg-internal"]`, map[string]interface{}{"is_encrypted": true, "storage_encrypted": true, "publicly_accessible": false, "engine": "postgres"}))
+	// legacy misconfigured instance — publicly accessible from the public subnet
+	add("db-legacy-public", "legacy-public", "aws_rds_db_instance", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"is_encrypted": true, "storage_encrypted": true, "publicly_accessible": true, "engine": "mysql", "public_ip_address": "52.14.22.20"}))
 	// security groups — 2 open ingress (belong to the prod VPC)
 	add("sg-web-public", "web-public", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-web-public"}))
 	add("sg-ssh-any", "ssh-any", "aws_vpc_security_group", T(vpcProd, "", "", map[string]interface{}{"is_ingress_open": true, "group_id": "sg-ssh-any"}))
@@ -239,7 +241,10 @@ func demoResources() []map[string]interface{} {
 	add("fn-auth-callback", "auth-callback", "aws_lambda_function", T(vpcProd, subPriv, `["sg-internal"]`, map[string]interface{}{}))
 	add("elb-public-api", "public-api", "aws_elb_application_load_balancer", T(vpcProd, subPub, `["sg-web-public"]`, map[string]interface{}{"public_ip_address": "34.201.9.44"}))
 	add("ecr-app-images", "app-images", "aws_ecr_repository", P(map[string]interface{}{}))
-	add("kms-prod-key", "prod-key", "aws_kms_key", P(map[string]interface{}{}))
+	add("kms-prod-key", "prod-key", "aws_kms_key", P(map[string]interface{}{"key_rotation_enabled": false, "key_state": "Enabled"}))
+	add("kms-app-key", "app-key", "aws_kms_key", P(map[string]interface{}{"key_rotation_enabled": true, "key_state": "Enabled"}))
+	add("trail-main", "main-trail", "aws_cloudtrail_trail", P(map[string]interface{}{"is_logging": true, "is_multi_region_trail": false, "log_file_validation_enabled": false}))
+	add("guardduty-main", "main-detector", "aws_guardduty_detector", P(map[string]interface{}{"status": "DISABLED"}))
 	add("sqs-jobs", "jobs", "aws_sqs_queue", P(map[string]interface{}{}))
 	add("sns-alerts", "alerts", "aws_sns_topic", P(map[string]interface{}{}))
 	add("dynamodb-sessions", "sessions", "aws_dynamodb_table", P(map[string]interface{}{"is_encrypted": true}))
@@ -252,7 +257,7 @@ func demoResources() []map[string]interface{} {
 func demoIdentities() []map[string]interface{} {
 	mk := func(name, typ string, admin, wildcard, mfa, toxic bool, risk int64) map[string]interface{} {
 		return map[string]interface{}{
-			"arn": fmt.Sprintf("arn:aws:iam::%s:%s/%s", demoAccount, typ, name),
+			"arn":  fmt.Sprintf("arn:aws:iam::%s:%s/%s", demoAccount, typ, name),
 			"name": name, "identity_type": typ, "account_id": demoAccount,
 			"is_admin": admin, "has_wildcard": wildcard, "mfa_enabled": mfa,
 			"directly_attached": wildcard, "toxic": toxic, "ciem_risk_score": risk,
@@ -333,12 +338,12 @@ func demoCompliance() []map[string]interface{} {
 				status = "info"
 			}
 			out = append(out, map[string]interface{}{
-				"control_id":             fmt.Sprintf("%s-%d.%d", fw, (c%9)+1, c),
-				"title":                  fmt.Sprintf("%s control %d", services[c%len(services)], c),
-				"service":                services[c%len(services)],
-				"severity":               sevs[c%4],
-				"status":                 status,
-				"compliance_check_type":  fw,
+				"control_id":            fmt.Sprintf("%s-%d.%d", fw, (c%9)+1, c),
+				"title":                 fmt.Sprintf("%s control %d", services[c%len(services)], c),
+				"service":               services[c%len(services)],
+				"severity":              sevs[c%4],
+				"status":                status,
+				"compliance_check_type": fw,
 			})
 			n++
 		}

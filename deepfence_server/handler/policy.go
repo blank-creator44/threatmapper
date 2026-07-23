@@ -50,6 +50,14 @@ var builtinPolicies = []SecurityPolicy{
 	{ID: "pol-encrypt-at-rest", Name: "Encryption at rest", Description: "Storage and databases must be encrypted at rest.", Category: "Data Protection", Severity: "medium", Enabled: true, Builtin: true, CheckKind: "encryption_at_rest"},
 	{ID: "pol-no-hardcoded-secrets", Name: "No hardcoded secrets", Description: "Code and IaC must not contain hardcoded credentials.", Category: "AppSec", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "hardcoded_secrets"},
 	{ID: "pol-no-kev-exposed", Name: "No internet-exposed KEV vulns", Description: "Known-exploited CVEs must not exist on internet-facing assets.", Category: "Vulnerability", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "kev_exposed"},
+	// The 3 below are powered by security-group-rule / RDS / S3 / KMS fields that the
+	// scanner fetched but the ingestion struct silently dropped until this fix — see
+	// ingesters.CloudResource. Classic CIS-benchmark controls, now checkable for real.
+	{ID: "pol-rds-not-public", Name: "RDS not publicly accessible", Description: "Databases must not be reachable from the public internet.", Category: "Network", Severity: "critical", Enabled: true, Builtin: true, CheckKind: "rds_publicly_accessible"},
+	{ID: "pol-s3-versioning", Name: "S3 versioning enabled", Description: "Buckets must have versioning enabled to protect against accidental deletion and ransomware.", Category: "Data Protection", Severity: "medium", Enabled: true, Builtin: true, CheckKind: "s3_versioning_disabled"},
+	{ID: "pol-kms-rotation", Name: "KMS key rotation enabled", Description: "Customer-managed KMS keys must have automatic rotation enabled.", Category: "Data Protection", Severity: "medium", Enabled: true, Builtin: true, CheckKind: "kms_rotation_disabled"},
+	{ID: "pol-cloudtrail-multiregion", Name: "CloudTrail logging, multi-region", Description: "CloudTrail trails must be actively logging and cover all regions.", Category: "Logging", Severity: "high", Enabled: true, Builtin: true, CheckKind: "cloudtrail_not_multi_region"},
+	{ID: "pol-guardduty-enabled", Name: "GuardDuty enabled", Description: "GuardDuty threat detection must be enabled in every account.", Category: "Threat Detection", Severity: "high", Enabled: true, Builtin: true, CheckKind: "guardduty_disabled"},
 }
 
 // policyCheck is a curated, server-defined evaluator. We deliberately do NOT let
@@ -172,6 +180,44 @@ var policyChecks = map[string]policyCheck{
 		Scope:     `MATCH (c:CloudCompliance) RETURN count(c) AS c`,
 		Violation: `MATCH (c:CloudCompliance) WHERE coalesce(c.status,'') = 'alarm' AND toLower(coalesce(c.severity,'')) = 'critical' RETURN count(c) AS c`,
 		Sample:    `MATCH (c:CloudCompliance) WHERE coalesce(c.status,'') = 'alarm' AND toLower(coalesce(c.severity,'')) = 'critical' RETURN coalesce(c.title,c.control_id,'') AS name, coalesce(c.service,'') AS type LIMIT 25`,
+	},
+	// --- newly-possible checks, powered by fields that used to be silently dropped
+	// during ingestion (see ingesters.CloudResource) ---
+	"rds_publicly_accessible": {
+		Label:     "Publicly accessible RDS instances",
+		Scope:     `MATCH (r:CloudResource) WHERE r.publicly_accessible IS NOT NULL RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.publicly_accessible,false) = true RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.publicly_accessible,false) = true RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"rds_unencrypted_storage": {
+		Label:     "RDS storage not encrypted",
+		Scope:     `MATCH (r:CloudResource) WHERE r.storage_encrypted IS NOT NULL RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.storage_encrypted,true) = false RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.storage_encrypted,true) = false RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"s3_versioning_disabled": {
+		Label:     "S3 buckets without versioning",
+		Scope:     `MATCH (r:CloudResource) WHERE r.versioning_enabled IS NOT NULL RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.versioning_enabled,false) = false RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.versioning_enabled,false) = false RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"kms_rotation_disabled": {
+		Label:     "KMS keys without rotation enabled",
+		Scope:     `MATCH (r:CloudResource) WHERE r.key_rotation_enabled IS NOT NULL RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.key_rotation_enabled,false) = false RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.key_rotation_enabled,false) = false RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"cloudtrail_not_multi_region": {
+		Label:     "CloudTrail not logging / not multi-region",
+		Scope:     `MATCH (r:CloudResource) WHERE r.is_logging IS NOT NULL RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE coalesce(r.is_logging,false) = false OR coalesce(r.is_multi_region_trail,false) = false RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE coalesce(r.is_logging,false) = false OR coalesce(r.is_multi_region_trail,false) = false RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
+	},
+	"guardduty_disabled": {
+		Label:     "GuardDuty detector disabled",
+		Scope:     `MATCH (r:CloudResource) WHERE toLower(coalesce(r.node_type,'')) CONTAINS 'guardduty' RETURN count(r) AS c`,
+		Violation: `MATCH (r:CloudResource) WHERE toLower(coalesce(r.node_type,'')) CONTAINS 'guardduty' AND toLower(coalesce(r.status,'')) <> 'enabled' RETURN count(r) AS c`,
+		Sample:    `MATCH (r:CloudResource) WHERE toLower(coalesce(r.node_type,'')) CONTAINS 'guardduty' AND toLower(coalesce(r.status,'')) <> 'enabled' RETURN coalesce(r.node_name,r.resource_id,r.node_id,'') AS name, coalesce(r.node_type,'') AS type LIMIT 25`,
 	},
 }
 

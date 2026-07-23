@@ -105,6 +105,120 @@ type CloudResource struct {
 	UserGroups                     *json.RawMessage `json:"user-groups"`
 	ResourcesVpcConfig             *json.RawMessage `json:"resources_vpc_config"`
 	ResourceGroup                  string           `json:"resource_group,omitempty"`
+
+	// --- Fields below were being silently dropped by json.Unmarshal (steampipe scanner
+	// fetches them; this struct didn't declare them) before reaching Neo4j — the same bug
+	// class discovered and fixed for aws_vpc_security_group_rule. Added so real (non-demo)
+	// CSPM/compliance checks have the data the most common CIS-benchmark controls need.
+
+	// IAM credential report / access keys (aws_iam_credential_report, aws_iam_access_key)
+	UserArn                string `json:"user_arn,omitempty"`
+	UserName               string `json:"user_name,omitempty"`
+	UserCreationTime       string `json:"user_creation_time,omitempty"`
+	MfaActive              bool   `json:"mfa_active,omitempty"`
+	PasswordEnabled        bool   `json:"password_enabled,omitempty"`
+	PasswordLastChanged    string `json:"password_last_changed,omitempty"`
+	PasswordLastUsed       string `json:"password_last_used,omitempty"`
+	AccessKeyID            string `json:"access_key_id,omitempty"`
+	AccessKey1Active       bool   `json:"access_key_1_active,omitempty"`
+	AccessKey1LastRotated  string `json:"access_key_1_last_rotated,omitempty"`
+	AccessKey1LastUsedDate string `json:"access_key_1_last_used_date,omitempty"`
+	AccessKey2Active       bool   `json:"access_key_2_active,omitempty"`
+	AccessKey2LastRotated  string `json:"access_key_2_last_rotated,omitempty"`
+	AccessKey2LastUsedDate string `json:"access_key_2_last_used_date,omitempty"`
+
+	// IAM roles/users/groups/policies (aws_iam_role/user/group/policy)
+	InlinePoliciesStd *json.RawMessage `json:"inline_policies_std,omitempty"`
+	IsAttached        bool             `json:"is_attached,omitempty"`
+	IsAWSManaged      bool             `json:"is_aws_managed,omitempty"`
+
+	// KMS (aws_kms_key, gcp_kms_key)
+	Aliases            *json.RawMessage `json:"aliases,omitempty"`
+	KeyRotationEnabled bool             `json:"key_rotation_enabled,omitempty"`
+	KeyState           string           `json:"key_state,omitempty"`
+	KeyManager         string           `json:"key_manager,omitempty"`
+	Origin             string           `json:"origin,omitempty"`
+	DeletionDate       string           `json:"deletion_date,omitempty"`
+	RotationPeriod     string           `json:"rotation_period,omitempty"`
+
+	// S3 (aws_s3_bucket)
+	ACL                               *json.RawMessage `json:"acl,omitempty"`
+	LifecycleRules                    *json.RawMessage `json:"lifecycle_rules,omitempty"`
+	Logging                           *json.RawMessage `json:"logging,omitempty"` // shared: s3 access logging + eks control-plane logging
+	ObjectLockConfiguration           *json.RawMessage `json:"object_lock_configuration,omitempty"`
+	ObjectOwnershipControls           *json.RawMessage `json:"object_ownership_controls,omitempty"`
+	Replication                       *json.RawMessage `json:"replication,omitempty"`
+	ServerSideEncryptionConfiguration *json.RawMessage `json:"server_side_encryption_configuration,omitempty"`
+	VersioningEnabled                 bool             `json:"versioning_enabled,omitempty"`
+	VersioningMFADelete               bool             `json:"versioning_mfa_delete,omitempty"`
+
+	// RDS (aws_rds_db_instance, aws_rds_db_cluster)
+	DBInstanceIdentifier             string           `json:"db_instance_identifier,omitempty"`
+	DeletionProtection               bool             `json:"deletion_protection,omitempty"`
+	Engine                           string           `json:"engine,omitempty"`
+	MasterUserName                   string           `json:"master_user_name,omitempty"`
+	MultiAZ                          bool             `json:"multi_az,omitempty"`
+	Port                             *int64           `json:"port,omitempty"`
+	PubliclyAccessible               bool             `json:"publicly_accessible,omitempty"`
+	StorageEncrypted                 bool             `json:"storage_encrypted,omitempty"`
+	IAMDatabaseAuthenticationEnabled bool             `json:"iam_database_authentication_enabled,omitempty"`
+	EnabledCloudwatchLogsExports     *json.RawMessage `json:"enabled_cloudwatch_logs_exports,omitempty"`
+	Members                          *json.RawMessage `json:"members,omitempty"`
+
+	// EKS (aws_eks_cluster) — endpoint/version scalars; resources_vpc_config (public-access
+	// flag lives inside it) and logging were already/now captured above.
+	Endpoint         string           `json:"endpoint,omitempty"`
+	Version          string           `json:"version,omitempty"`
+	EncryptionConfig *json.RawMessage `json:"encryption_config,omitempty"`
+
+	// CloudTrail (aws_cloudtrail_trail)
+	IsLogging                  bool   `json:"is_logging,omitempty"`
+	IsMultiRegionTrail         bool   `json:"is_multi_region_trail,omitempty"`
+	IsOrganizationTrail        bool   `json:"is_organization_trail,omitempty"`
+	LogFileValidationEnabled   bool   `json:"log_file_validation_enabled,omitempty"`
+	IncludeGlobalServiceEvents bool   `json:"include_global_service_events,omitempty"`
+	KMSKeyID                   string `json:"kms_key_id,omitempty"`
+	S3BucketName               string `json:"s3_bucket_name,omitempty"`
+
+	// Lambda / ECR (aws_lambda_function, aws_ecr_repository)
+	Runtime                    string           `json:"runtime,omitempty"`
+	VpcSubnetIds               *json.RawMessage `json:"vpc_subnet_ids,omitempty"`
+	ImageScanningConfiguration *json.RawMessage `json:"image_scanning_configuration,omitempty"`
+	ImageTagMutability         string           `json:"image_tag_mutability,omitempty"`
+	RepositoryName             string           `json:"repository_name,omitempty"`
+
+	// GuardDuty / EMR / ACM-PCA / EKS — systemic fix: these tables emit a bare "status"
+	// column, distinct from the existing LastStatus ("last_status") field, which was
+	// silently dropped everywhere it appeared (including GuardDuty enabled/disabled state).
+	// Typed as RawMessage, not string: aws_guardduty_detector/aws_eks_cluster/
+	// aws_acmpca_certificate_authority emit "status" as a plain JSON string, but
+	// aws_emr_cluster's "status" is a nested JSON OBJECT (steampipe ColumnType_JSON) —
+	// a plain `string` field would fail to unmarshal EMR rows entirely. RawMessage
+	// accepts either shape; normalizeStatusField (in ToMap) stringifies only the object
+	// case so plain-string status is never corrupted by an extra layer of JSON quoting.
+	Status        *json.RawMessage `json:"status,omitempty"`
+	Type          string           `json:"type,omitempty"` // shared: ACM-PCA CA type / SG-rule type
+	MasterAccount *json.RawMessage `json:"master_account,omitempty"`
+
+	// Security groups / firewalls (aws_vpc_security_group parent object, gcp_compute_firewall,
+	// azure_network_security_group) — the per-rule table (aws_vpc_security_group_rule) is
+	// already handled via FromPort/ToPort/etc; these are the parent resource's own fields.
+	GroupName            string           `json:"group_name,omitempty"`
+	IPPermissions        *json.RawMessage `json:"ip_permissions,omitempty"`
+	IPPermissionsEgress  *json.RawMessage `json:"ip_permissions_egress,omitempty"`
+	Allowed              *json.RawMessage `json:"allowed,omitempty"`
+	SourceRanges         *json.RawMessage `json:"source_ranges,omitempty"`
+	Direction            string           `json:"direction,omitempty"`
+	Disabled             bool             `json:"disabled,omitempty"`
+	LogConfigEnable      bool             `json:"log_config_enable,omitempty"`
+	DefaultSecurityRules *json.RawMessage `json:"default_security_rules,omitempty"`
+	SecurityRules        *json.RawMessage `json:"security_rules,omitempty"`
+
+	// Azure Key Vault (azure_key_vault)
+	EnableRBACAuthorization bool             `json:"enable_rbac_authorization,omitempty"`
+	NetworkACLs             *json.RawMessage `json:"network_acls,omitempty"`
+	PurgeProtectionEnabled  bool             `json:"purge_protection_enabled,omitempty"`
+	SoftDeleteEnabled       bool             `json:"soft_delete_enabled,omitempty"`
 }
 
 func (c *CloudResource) ToMap() (map[string]interface{}, error) {
@@ -144,6 +258,29 @@ func (c *CloudResource) ToMap() (map[string]interface{}, error) {
 	bb = convertStructFieldToJSONString(bb, "vpc_security_group_ids")
 	bb = convertStructFieldToJSONString(bb, "resources_vpc_config")
 	bb = convertStructFieldToJSONString(bb, "tags")
+	bb = convertStructFieldToJSONString(bb, "inline_policies_std")
+	bb = convertStructFieldToJSONString(bb, "aliases")
+	bb = convertStructFieldToJSONString(bb, "acl")
+	bb = convertStructFieldToJSONString(bb, "lifecycle_rules")
+	bb = convertStructFieldToJSONString(bb, "logging")
+	bb = convertStructFieldToJSONString(bb, "object_lock_configuration")
+	bb = convertStructFieldToJSONString(bb, "object_ownership_controls")
+	bb = convertStructFieldToJSONString(bb, "replication")
+	bb = convertStructFieldToJSONString(bb, "server_side_encryption_configuration")
+	bb = convertStructFieldToJSONString(bb, "enabled_cloudwatch_logs_exports")
+	bb = convertStructFieldToJSONString(bb, "members")
+	bb = convertStructFieldToJSONString(bb, "encryption_config")
+	bb = convertStructFieldToJSONString(bb, "vpc_subnet_ids")
+	bb = convertStructFieldToJSONString(bb, "image_scanning_configuration")
+	bb = convertStructFieldToJSONString(bb, "master_account")
+	bb = convertStructFieldToJSONString(bb, "ip_permissions")
+	bb = convertStructFieldToJSONString(bb, "ip_permissions_egress")
+	bb = convertStructFieldToJSONString(bb, "allowed")
+	bb = convertStructFieldToJSONString(bb, "source_ranges")
+	bb = convertStructFieldToJSONString(bb, "default_security_rules")
+	bb = convertStructFieldToJSONString(bb, "security_rules")
+	bb = convertStructFieldToJSONString(bb, "network_acls")
+	bb = normalizeStatusField(bb)
 
 	if strings.Contains(bb["resource_id"].(string), "azure") {
 		if bb["resource_id"].(string) == "azure_compute_virtual_machine" {
@@ -180,6 +317,26 @@ func (c *CloudResource) ToMap() (map[string]interface{}, error) {
 	bb["node_name"] = bb["name"]
 
 	return bb, nil
+}
+
+// normalizeStatusField handles the shared "status" property, which different steampipe
+// tables emit as either a plain string (GuardDuty/EKS/ACM-PCA) or a nested JSON object
+// (EMR's ClusterStatus). After the json.Marshal/Unmarshal round-trip in ToMap, a plain
+// string decodes to a clean Go string already — leave it untouched. An object decodes to
+// a map — stringify only that case, so Neo4j never receives an un-storable nested map, and
+// plain-string status is never corrupted by an extra layer of JSON quoting (which
+// convertStructFieldToJSONString would introduce by re-marshaling an already-decoded string).
+func normalizeStatusField(bb map[string]interface{}) map[string]interface{} {
+	if val, ok := bb["status"]; ok && val != nil {
+		if _, isStr := val.(string); !isStr {
+			if v, err := json.Marshal(val); err == nil {
+				bb["status"] = string(v)
+			} else {
+				bb["status"] = "error"
+			}
+		}
+	}
+	return bb
 }
 
 func convertStructFieldToJSONString(bb map[string]interface{}, key string) map[string]interface{} {
