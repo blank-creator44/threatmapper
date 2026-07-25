@@ -54,11 +54,11 @@ const useGetVersion = () => {
 const Links = ({ region }: { region: string }) => {
   const { data: dataVersion } = useGetVersion();
   const version = dataVersion.version || PLACEHOLDER_VERSION;
-  // CloudFormation only accepts an Amazon S3 template URL — the artifacts.threatmapper.org
-  // CDN URL is rejected with "TemplateURL must be a supported URL". Kept as one constant so
-  // it can be repointed to a Kyro9-owned S3 bucket later without touching the links below.
+  // CloudFormation only accepts an Amazon S3 template URL (the old artifacts.threatmapper.org
+  // CDN URL was rejected with "TemplateURL must be a supported URL"). Served from Kyro9's own
+  // public S3 bucket; the org template's nested stacks are hosted in the same bucket.
   const CFN_TEMPLATE_BASE =
-    'https://deepfence-public.s3.amazonaws.com/cloud-scanner/self-hosted';
+    'https://kyro9-public.s3.amazonaws.com/cloud-scanner/self-hosted';
 
   return (
     <>
