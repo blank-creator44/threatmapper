@@ -54,11 +54,16 @@ const useGetVersion = () => {
 const Links = ({ region }: { region: string }) => {
   const { data: dataVersion } = useGetVersion();
   const version = dataVersion.version || PLACEHOLDER_VERSION;
+  // CloudFormation only accepts an Amazon S3 template URL — the artifacts.threatmapper.org
+  // CDN URL is rejected with "TemplateURL must be a supported URL". Kept as one constant so
+  // it can be repointed to a Kyro9-owned S3 bucket later without touching the links below.
+  const CFN_TEMPLATE_BASE =
+    'https://deepfence-public.s3.amazonaws.com/cloud-scanner/self-hosted';
 
   return (
     <>
       <DFLink
-        href={`https://${region}.console.aws.amazon.com/cloudformation/home?region=${region}#/stacks/create/review?templateURL=https://artifacts.threatmapper.org/cloud-scanner/self-hosted/single-account-deployment/deepfence-cloud-scanner.template&stackName=Deepfence-Cloud-Scanner&param_CloudScannerImage=quay.io/deepfenceio/cloud_scanner_ce:${version}`}
+        href={`https://${region}.console.aws.amazon.com/cloudformation/home?region=${region}#/stacks/create/review?templateURL=${CFN_TEMPLATE_BASE}/single-account-deployment/deepfence-cloud-scanner.template&stackName=Kyro9-Cloud-Scanner&param_CloudScannerImage=quay.io/deepfenceio/cloud_scanner_ce:${version}`}
         target="_blank"
         rel="noreferrer"
         className="flex items-center mt-4"
@@ -67,7 +72,7 @@ const Links = ({ region }: { region: string }) => {
       </DFLink>
 
       <DFLink
-        href="https://artifacts.threatmapper.org/cloud-scanner/self-hosted/single-account-deployment/deepfence-cloud-scanner.template"
+        href={`${CFN_TEMPLATE_BASE}/single-account-deployment/deepfence-cloud-scanner.template`}
         target="_blank"
         rel="noreferrer"
         className="mt-2"
@@ -75,7 +80,7 @@ const Links = ({ region }: { region: string }) => {
         You can refer the single account template from here
       </DFLink>
       <DFLink
-        href={`https://${region}.console.aws.amazon.com/cloudformation/home?region=${region}#/stacks/create/review?templateURL=https://artifacts.threatmapper.org/cloud-scanner/self-hosted/organization-deployment/deepfence-cloud-scanner-org-common.template&stackName=Deepfence-Cloud-Scanner&param_CloudScannerImage=quay.io/deepfenceio/cloud_scanner_ce:${version}`}
+        href={`https://${region}.console.aws.amazon.com/cloudformation/home?region=${region}#/stacks/create/review?templateURL=${CFN_TEMPLATE_BASE}/organization-deployment/deepfence-cloud-scanner-org-common.template&stackName=Kyro9-Cloud-Scanner&param_CloudScannerImage=quay.io/deepfenceio/cloud_scanner_ce:${version}`}
         target="_blank"
         rel="noreferrer"
         className="flex items-center mt-4"
@@ -83,9 +88,7 @@ const Links = ({ region }: { region: string }) => {
         Deploy on multiple AWS accounts (Organization Deployment)
       </DFLink>
       <DFLink
-        href={
-          'https://artifacts.threatmapper.org/cloud-scanner/self-hosted/organization-deployment/deepfence-cloud-scanner-org-common.template'
-        }
+        href={`${CFN_TEMPLATE_BASE}/organization-deployment/deepfence-cloud-scanner-org-common.template`}
         target="_blank"
         rel="noreferrer"
         className="mt-2"
